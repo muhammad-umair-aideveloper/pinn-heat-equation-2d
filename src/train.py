@@ -27,8 +27,10 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
-from src.utils import set_global_seed
+from src.utils import get_logger, set_global_seed
 from src.visualize import plot_loss_curve
+
+logger = get_logger("pinn.train")
 
 
 def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
@@ -45,10 +47,13 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         torch.set_num_threads(os.cpu_count() or 4)
     set_global_seed(config.seed)
     device = torch.device(config.device)
-    print(f"Starting training on device: {device} with random seed: {config.seed}")
-    print(
-        f"Hyperparameters: {config.epochs} epochs, lr={config.learning_rate}, "
-        f"alpha={config.alpha}, n_collocation_pde={config.n_collocation_pde}"
+    logger.info("Starting training on device: %s with random seed: %d", device, config.seed)
+    logger.info(
+        "Hyperparameters: %d epochs, lr=%s, alpha=%s, n_collocation_pde=%d",
+        config.epochs,
+        config.learning_rate,
+        config.alpha,
+        config.n_collocation_pde,
     )
 
     # 2. Instantiate Model and Optimizer
@@ -108,19 +113,20 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
 
             current_lr = scheduler.get_last_lr()[0]
             elapsed = time.time() - start_time
-            print(
-                f"[Epoch {epoch:5d}/{config.epochs:5d}] "
-                f"Total: {loss_dict['loss_total']:.6f} | "
-                f"PDE: {loss_dict['loss_pde']:.6f} | "
-                f"IC: {loss_dict['loss_ic']:.6f} | "
-                f"BC: {loss_dict['loss_bc']:.6f} | "
-                f"lr: {current_lr:.2e} | "
-                f"Time: {elapsed:.1f}s",
-                flush=True,
+            logger.info(
+                "[Epoch %5d/%5d] Total: %.6f | PDE: %.6f | IC: %.6f | BC: %.6f | lr: %.2e | Time: %.1fs",
+                epoch,
+                config.epochs,
+                loss_dict["loss_total"],
+                loss_dict["loss_pde"],
+                loss_dict["loss_ic"],
+                loss_dict["loss_bc"],
+                current_lr,
+                elapsed,
             )
 
     total_training_time = time.time() - start_time
-    print(f"\nTraining completed in {total_training_time:.2f} seconds.", flush=True)
+    logger.info("Training completed in %.2f seconds.", total_training_time)
 
     # 4. Save Model Checkpoint
     torch.save(
@@ -134,7 +140,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         },
         config.model_path,
     )
-    print(f"Model saved to: {config.model_path}", flush=True)
+    logger.info("Model saved to: %s", config.model_path)
 
     # 5. Plot Loss Curves
     plot_loss_curve(loss_history, config.loss_curve_path)

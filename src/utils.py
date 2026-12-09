@@ -1,9 +1,29 @@
-"""Utility helpers for reproducibility and environment setup."""
+"""Utility helpers for reproducibility and logging."""
 
+import logging
 import random
 
 import numpy as np
 import torch
+
+
+def get_logger(name: str = "pinn") -> logging.Logger:
+    """Create or retrieve a configured console logger.
+
+    Args:
+        name: Logger name.
+
+    Returns:
+        Configured logging.Logger instance.
+    """
+    logger = logging.getLogger(name)
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", "%H:%M:%S")
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+    return logger
 
 
 def set_global_seed(seed: int) -> None:

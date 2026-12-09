@@ -11,7 +11,7 @@ Outputs the results to stdout and saves a Markdown summary table into results/me
 import platform
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import numpy as np
 import torch
@@ -145,9 +145,13 @@ def write_metrics_markdown(
     lines.append(f"**Mean Relative $L_2$ Error across all snapshots**: **{mean_rel_error:.4f}%**")
     lines.append("")
     if all_below_target:
-        lines.append("> [!NOTE]\n> All evaluation snapshots met the scholarship target of relative $L_2$ error < 2.0%.")
+        lines.append(
+            "> [!NOTE]\n> All evaluation snapshots met the scholarship target of relative $L_2$ error < 2.0%."
+        )
     else:
-        lines.append("> [!WARNING]\n> Some evaluation snapshots exceed 2.0%. Fine-tuning or extended training recommended.")
+        lines.append(
+            "> [!WARNING]\n> Some evaluation snapshots exceed 2.0%. Fine-tuning or extended training recommended."
+        )
 
     with open(save_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -184,7 +188,9 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     print("-" * 65)
     for t, m in results.items():
         status = "PASSED" if m["rel_l2_error_pct"] < 2.0 else "FAILED"
-        print(f"{t:10.2f} | {m['rel_l2_error_pct']:17.4f}% | {m['max_abs_error']:15.6f} | {status:>12}")
+        print(
+            f"{t:10.2f} | {m['rel_l2_error_pct']:17.4f}% | {m['max_abs_error']:15.6f} | {status:>12}"
+        )
     print("====================================================\n")
 
     write_metrics_markdown(results, config, checkpoint, config.metrics_path)
@@ -193,4 +199,3 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
 
 if __name__ == "__main__":
     run_evaluation()
-

@@ -54,29 +54,41 @@ def sample_collocation_points(
     # 3. Boundary condition points (4 edges, each gets n_bc // 4 points)
     n_edge = n_bc // 4
     # Edge 1: x = 0, y in [0, 1], t in [0, 1]
-    e1 = torch.cat([
-        torch.zeros(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-    ], dim=1)
+    e1 = torch.cat(
+        [
+            torch.zeros(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+        ],
+        dim=1,
+    )
     # Edge 2: x = 1, y in [0, 1], t in [0, 1]
-    e2 = torch.cat([
-        torch.ones(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-    ], dim=1)
+    e2 = torch.cat(
+        [
+            torch.ones(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+        ],
+        dim=1,
+    )
     # Edge 3: y = 0, x in [0, 1], t in [0, 1]
-    e3 = torch.cat([
-        torch.rand(n_edge, 1, device=device),
-        torch.zeros(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-    ], dim=1)
+    e3 = torch.cat(
+        [
+            torch.rand(n_edge, 1, device=device),
+            torch.zeros(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+        ],
+        dim=1,
+    )
     # Edge 4: y = 1, x in [0, 1], t in [0, 1]
-    e4 = torch.cat([
-        torch.rand(n_edge, 1, device=device),
-        torch.ones(n_edge, 1, device=device),
-        torch.rand(n_edge, 1, device=device),
-    ], dim=1)
+    e4 = torch.cat(
+        [
+            torch.rand(n_edge, 1, device=device),
+            torch.ones(n_edge, 1, device=device),
+            torch.rand(n_edge, 1, device=device),
+        ],
+        dim=1,
+    )
 
     bc_pts = torch.cat([e1, e2, e3, e4], dim=0)
 
@@ -110,9 +122,7 @@ def compute_pde_residual_loss(
 
     # First derivatives computed in a single graph traversal
     grad_outputs = torch.ones_like(T)
-    T_x, T_y, T_t = torch.autograd.grad(
-        T, (x, y, t), grad_outputs=grad_outputs, create_graph=True
-    )
+    T_x, T_y, T_t = torch.autograd.grad(T, (x, y, t), grad_outputs=grad_outputs, create_graph=True)
 
     # Second spatial derivatives
     T_xx = torch.autograd.grad(T_x, x, grad_outputs=torch.ones_like(T_x), create_graph=True)[0]
@@ -121,7 +131,7 @@ def compute_pde_residual_loss(
     # Heat equation residual: R = dT/dt - alpha * (d2T/dx2 + d2T/dy2)
     residual = T_t - alpha * (T_xx + T_yy)
 
-    return torch.mean(residual ** 2)
+    return torch.mean(residual**2)
 
 
 def compute_ic_loss(
@@ -159,7 +169,7 @@ def compute_bc_loss(
         Scalar MSE loss penalizing deviations from zero at boundaries.
     """
     T_pred_bc = model(bc_pts)
-    return torch.mean(T_pred_bc ** 2)
+    return torch.mean(T_pred_bc**2)
 
 
 def compute_total_loss(
@@ -188,9 +198,7 @@ def compute_total_loss(
     loss_bc = compute_bc_loss(model, bc_pts)
 
     total_loss = (
-        config.weight_pde * loss_pde
-        + config.weight_ic * loss_ic
-        + config.weight_bc * loss_bc
+        config.weight_pde * loss_pde + config.weight_ic * loss_ic + config.weight_bc * loss_bc
     )
 
     losses_dict = {
@@ -201,4 +209,3 @@ def compute_total_loss(
     }
 
     return total_loss, losses_dict
-

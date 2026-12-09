@@ -61,9 +61,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
 
     optimizer = optim.Adam(model.parameters(), lr=config.learning_rate)
     # Cosine annealing scheduler helps fine-tune gradients towards target relative L2 error
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=config.epochs, eta_min=1e-5
-    )
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config.epochs, eta_min=1e-5)
 
     loss_history: Dict[str, List[float]] = {
         "epochs": [],
@@ -148,11 +146,27 @@ def parse_args() -> argparse.Namespace:
     """Parse command line arguments for PINN training."""
     default_cfg = PINNConfig()
     parser = argparse.ArgumentParser(description="Train 2D Heat Equation PINN.")
-    parser.add_argument("--epochs", type=int, default=default_cfg.epochs, help="Number of training epochs")
-    parser.add_argument("--lr", type=float, default=default_cfg.learning_rate, help="Initial learning rate")
-    parser.add_argument("--n-pde", type=int, default=default_cfg.n_collocation_pde, help="Number of interior collocation points")
-    parser.add_argument("--log-freq", type=int, default=default_cfg.log_frequency, help="Logging frequency in epochs")
-    parser.add_argument("--seed", type=int, default=default_cfg.seed, help="Random seed for reproducibility")
+    parser.add_argument(
+        "--epochs", type=int, default=default_cfg.epochs, help="Number of training epochs"
+    )
+    parser.add_argument(
+        "--lr", type=float, default=default_cfg.learning_rate, help="Initial learning rate"
+    )
+    parser.add_argument(
+        "--n-pde",
+        type=int,
+        default=default_cfg.n_collocation_pde,
+        help="Number of interior collocation points",
+    )
+    parser.add_argument(
+        "--log-freq",
+        type=int,
+        default=default_cfg.log_frequency,
+        help="Logging frequency in epochs",
+    )
+    parser.add_argument(
+        "--seed", type=int, default=default_cfg.seed, help="Random seed for reproducibility"
+    )
     return parser.parse_args()
 
 
@@ -166,4 +180,3 @@ if __name__ == "__main__":
         seed=args.seed,
     )
     train_pinn(cfg)
-

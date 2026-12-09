@@ -8,13 +8,14 @@ Provides functions to:
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
-import math
-import numpy as np
+from typing import Dict, List
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")  # Non-interactive backend for server/script execution
-import matplotlib.pyplot as plt
 import imageio.v2 as imageio
+import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 
@@ -38,7 +39,7 @@ def exact_solution_np(x: np.ndarray, y: np.ndarray, t: float, alpha: float) -> n
     Returns:
         2D array of exact temperatures.
     """
-    decay = np.exp(-2.0 * (np.pi ** 2) * alpha * t)
+    decay = np.exp(-2.0 * (np.pi**2) * alpha * t)
     return np.sin(np.pi * x) * np.sin(np.pi * y) * decay
 
 
@@ -56,10 +57,26 @@ def plot_loss_curve(
     epochs = loss_history["epochs"]
     plt.figure(figsize=(9, 6), dpi=150)
 
-    plt.semilogy(epochs, loss_history["loss_total"], label="Total Loss", color="#1f77b4", linewidth=2.0)
-    plt.semilogy(epochs, loss_history["loss_pde"], label="PDE Residual Loss", color="#ff7f0e", linestyle="--")
-    plt.semilogy(epochs, loss_history["loss_ic"], label="Initial Condition Loss", color="#2ca02c", linestyle="-.")
-    plt.semilogy(epochs, loss_history["loss_bc"], label="Boundary Condition Loss", color="#d62728", linestyle=":")
+    plt.semilogy(
+        epochs, loss_history["loss_total"], label="Total Loss", color="#1f77b4", linewidth=2.0
+    )
+    plt.semilogy(
+        epochs, loss_history["loss_pde"], label="PDE Residual Loss", color="#ff7f0e", linestyle="--"
+    )
+    plt.semilogy(
+        epochs,
+        loss_history["loss_ic"],
+        label="Initial Condition Loss",
+        color="#2ca02c",
+        linestyle="-.",
+    )
+    plt.semilogy(
+        epochs,
+        loss_history["loss_bc"],
+        label="Boundary Condition Loss",
+        color="#d62728",
+        linestyle=":",
+    )
 
     plt.xlabel("Epoch", fontsize=12)
     plt.ylabel("Loss (MSE, log scale)", fontsize=12)
@@ -176,12 +193,18 @@ def generate_heat_evolution_gif(
                 vmin=0.0,
                 vmax=max_err_frame,
             )
-            axes[2].set_title(f"Absolute Error (max: {np.max(abs_error):.2e})", fontsize=11, fontweight="bold")
+            axes[2].set_title(
+                f"Absolute Error (max: {np.max(abs_error):.2e})", fontsize=11, fontweight="bold"
+            )
             axes[2].set_xlabel("x")
             axes[2].set_ylabel("y")
             fig.colorbar(im2, ax=axes[2], fraction=0.046, pad=0.04)
 
-            fig.suptitle(f"2D Heat Conduction Evolution | Time t = {t:.3f} s (frame {i+1}/{n_frames})", fontsize=13, fontweight="bold")
+            fig.suptitle(
+                f"2D Heat Conduction Evolution | Time t = {t:.3f} s (frame {i + 1}/{n_frames})",
+                fontsize=13,
+                fontweight="bold",
+            )
             plt.tight_layout()
 
             # Canvas to numpy RGB array

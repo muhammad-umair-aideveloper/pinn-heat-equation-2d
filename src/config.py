@@ -23,15 +23,15 @@ class PINNConfig:
     t_max: float = 1.0
 
     # Architecture
-    input_dim: int = 3   # (x, y, t)
+    input_dim: int = 3  # (x, y, t)
     hidden_dim: int = 64
     num_hidden_layers: int = 4
     output_dim: int = 1  # T(x, y, t)
 
     # Sampling per epoch
     n_collocation_pde: int = 5000  # Resampled interior points
-    n_collocation_ic: int = 1000   # Initial condition points at t=0
-    n_collocation_bc: int = 1000   # Boundary points across all 4 edges
+    n_collocation_ic: int = 1000  # Initial condition points at t=0
+    n_collocation_bc: int = 1000  # Boundary points across all 4 edges
 
     # Training parameters
     epochs: int = 5000

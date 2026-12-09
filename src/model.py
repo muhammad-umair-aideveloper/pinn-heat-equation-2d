@@ -69,4 +69,3 @@ class HeatPINN(nn.Module):
             Tensor of shape (N, 1) representing predicted temperature T.
         """
         return self.network(xyt)
-

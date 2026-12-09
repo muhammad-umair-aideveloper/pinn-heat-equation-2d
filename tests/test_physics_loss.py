@@ -42,7 +42,7 @@ class ExactHeatSolutionModule(nn.Module):
         y = xyt[:, 1:2]
         t = xyt[:, 2:3]
         pi = math.pi
-        decay = torch.exp(-2.0 * (pi ** 2) * self.alpha * t)
+        decay = torch.exp(-2.0 * (pi**2) * self.alpha * t)
         return torch.sin(pi * x) * torch.sin(pi * y) * decay
 
 
@@ -89,10 +89,38 @@ def test_c_boundary_condition_exact_zero() -> None:
 
     n_edge = 25
     # Boundaries: x=0, x=1, y=0, y=1
-    e1 = torch.cat([torch.zeros(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64)], dim=1)
-    e2 = torch.cat([torch.ones(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64)], dim=1)
-    e3 = torch.cat([torch.rand(n_edge, 1, dtype=torch.float64), torch.zeros(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64)], dim=1)
-    e4 = torch.cat([torch.rand(n_edge, 1, dtype=torch.float64), torch.ones(n_edge, 1, dtype=torch.float64), torch.rand(n_edge, 1, dtype=torch.float64)], dim=1)
+    e1 = torch.cat(
+        [
+            torch.zeros(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+        ],
+        dim=1,
+    )
+    e2 = torch.cat(
+        [
+            torch.ones(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+        ],
+        dim=1,
+    )
+    e3 = torch.cat(
+        [
+            torch.rand(n_edge, 1, dtype=torch.float64),
+            torch.zeros(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+        ],
+        dim=1,
+    )
+    e4 = torch.cat(
+        [
+            torch.rand(n_edge, 1, dtype=torch.float64),
+            torch.ones(n_edge, 1, dtype=torch.float64),
+            torch.rand(n_edge, 1, dtype=torch.float64),
+        ],
+        dim=1,
+    )
     bc_pts = torch.cat([e1, e2, e3, e4], dim=0)
 
     bc_loss = compute_bc_loss(exact_mod, bc_pts)
@@ -142,7 +170,9 @@ def test_d_model_shape_and_finite_loss() -> None:
         assert param.grad is not None, "Model parameter missing gradient after backward()"
         assert torch.isfinite(param.grad).all(), "Non-finite gradient detected"
 
-    print(f"[Test D] Forward shape, finite losses, and backward grads verified. Total loss: {loss_dict['loss_total']:.4f}")
+    print(
+        f"[Test D] Forward shape, finite losses, and backward grads verified. Total loss: {loss_dict['loss_total']:.4f}"
+    )
 
 
 def run_all_tests() -> None:
@@ -157,4 +187,3 @@ def run_all_tests() -> None:
 
 if __name__ == "__main__":
     run_all_tests()
-

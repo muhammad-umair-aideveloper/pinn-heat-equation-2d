@@ -30,3 +30,14 @@ env/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Temporary results & checkpoints
+results/smoke_test/
+*.ckpt
+*.tmp
+

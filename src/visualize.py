@@ -25,6 +25,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
+from src.utils import get_logger
+
+logger = get_logger("pinn.visualize")
 
 
 def exact_solution_np(x: np.ndarray, y: np.ndarray, t: float, alpha: float) -> np.ndarray:
@@ -88,7 +91,7 @@ def plot_loss_curve(
     save_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(save_path, dpi=150)
     plt.close()
-    print(f"Loss curve saved to: {save_path}")
+    logger.info("Loss curve saved to: %s", save_path)
 
 
 def generate_heat_evolution_gif(
@@ -135,7 +138,7 @@ def generate_heat_evolution_gif(
     x_flat = torch.from_numpy(X.flatten().astype(np.float32)).unsqueeze(1).to(device)
     y_flat = torch.from_numpy(Y.flatten().astype(np.float32)).unsqueeze(1).to(device)
 
-    print(f"Generating {n_frames} animation frames for {save_path}...")
+    logger.info("Generating %d animation frames for %s...", n_frames, save_path)
 
     with torch.no_grad():
         for i, t in enumerate(t_vals):
@@ -217,7 +220,7 @@ def generate_heat_evolution_gif(
     # Save animated GIF
     save_path.parent.mkdir(parents=True, exist_ok=True)
     imageio.mimsave(save_path, frames, fps=fps, loop=0)
-    print(f"Heat evolution GIF saved successfully to: {save_path}")
+    logger.info("Heat evolution GIF saved successfully to: %s", save_path)
 
 
 if __name__ == "__main__":

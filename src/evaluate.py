@@ -23,7 +23,10 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.config import PINNConfig
 from src.model import HeatPINN
+from src.utils import get_logger
 from src.visualize import exact_solution_np
+
+logger = get_logger("pinn.evaluate")
 
 
 def evaluate_relative_l2_errors(
@@ -156,7 +159,7 @@ def write_metrics_markdown(
     with open(save_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    print(f"\nEvaluation metrics successfully written to: {save_path}")
+    logger.info("Evaluation metrics successfully written to: %s", save_path)
 
 
 def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str, float]]:
@@ -179,7 +182,7 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     ).to(device)
 
     model.load_state_dict(checkpoint["model_state_dict"])
-    print(f"Loaded trained checkpoint from: {config.model_path}")
+    logger.info("Loaded trained checkpoint from: %s", config.model_path)
 
     results = evaluate_relative_l2_errors(model, config, device)
 

@@ -1,0 +1,34 @@
+# 30-Day Improvement Roadmap: `pinn-heat-equation-2d`
+
+A structured 30-day engineering and scientific computing plan to elevate this 2D Heat Equation PINN into a scholarship-grade research repository.
+
+- **Day 1**: Audit, baseline, and engineering foundation (ROADMAP, `.gitignore`, `requirements-dev.txt`, `pyproject.toml`, ruff, seed utility, logging, docstrings, unit tests, error metrics, Makefile, README/STRUCTURE sync).
+- **Day 2**: Reproducibility & Config Management (YAML config loader, CLI overrides, deterministic sampling, experiment directory versioning).
+- **Day 3**: Code Quality & Static Analysis (strict `mypy` type checking, `ruff` full compliance, pre-commit hooks).
+- **Day 4**: Core Unit Tests Expansion (`pytest` fixtures, autograd graph integrity tests, boundary/IC edge cases, config validation tests).
+- **Day 5**: Analytical & Finite-Difference (FDM) Baseline (2D explicit/Crank-Nicolson FDM solver in `src/baselines/fdm.py` for runtime and accuracy comparison).
+- **Day 6**: Error Metrics & Diagnostics (L2, L-infinity, pointwise error, energy conservation check, residual distribution stats).
+- **Day 7**: Loss Balancing I (static vs. dynamic loss weighting, gradient norm balancing).
+- **Day 8**: Loss Balancing II (Self-Adaptive PINN weights / NTK-inspired weighting).
+- **Day 9**: Architecture Improvements I (Random Fourier Features input embedding for high-frequency modes).
+- **Day 10**: Architecture Improvements II (Modified MLP / residual connections and Sine/GELU activation ablations).
+- **Day 11**: Sampling Strategies I (Latin Hypercube Sampling & Sobol sequences vs. uniform random).
+- **Day 12**: Sampling Strategies II (Residual-based Adaptive Distribution / RAD & RAR-G).
+- **Day 13**: Optimization & LR Schedulers (Adam + L-BFGS two-stage hybrid training, `ReduceLROnPlateau` vs `CosineAnnealingLR`).
+- **Day 14**: Hard Boundary & Initial Condition Enforcement (distance-function ansatz $T(x,y,t) = x(1-x)y(1-y)t \hat{T}_\theta + T_0$).
+- **Day 15**: Mid-Point Benchmark & Ablation Study (compare baseline MLP vs. Fourier + L-BFGS + RAD).
+- **Day 16**: Generalization to Multi-Mode Initial Conditions ($T_0 = \sum a_{mn} \sin(m\pi x)\sin(n\pi y)$).
+- **Day 17**: Generalization to Neumann / Robin Boundary Conditions (insulated edges and convective cooling).
+- **Day 18**: Parameterized PINN (learnable/input thermal diffusivity $\alpha \in [0.005, 0.05]$).
+- **Day 19**: Inverse Problem (inferring unknown $\alpha$ from sparse noisy sensor observations).
+- **Day 20**: Visualizations I (high-res spatial error heatmaps, temporal error evolution curves).
+- **Day 21**: Visualizations II (collocation point density plots, gradient norm diagnostics, interactive/clean GIFs).
+- **Day 22**: Performance & CPU Profiling (autograd bottleneck profiling, `torch.compile` / JIT evaluation on CPU).
+- **Day 23**: Inference & Export (ONNX export and verification against PyTorch outputs).
+- **Day 24**: Experiment Tracking (lightweight JSON/CSV experiment logger and comparison table generator).
+- **Day 25**: Continuous Integration (GitHub Actions workflow for `pytest`, `ruff`, and smoke test).
+- **Day 26**: Packaging & CLI Polish (`pip install -e .`, clean entrypoints `pinn-train`, `pinn-eval`, `pinn-viz`).
+- **Day 27**: Comprehensive Test Suite & Coverage (`pytest-cov` > 85% coverage on `src/`).
+- **Day 28**: Full Reproducible Benchmark Run (final 5000+ epoch + L-BFGS run, FDM comparison, full metrics).
+- **Day 29**: Final Report & Documentation (`docs/REPORT.md` with methodology, ablations, and physics analysis).
+- **Day 30**: Final Polish & Portfolio Review (README finalization, clean git history check, release tag).

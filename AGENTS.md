@@ -6,6 +6,7 @@ Reviewers will read the code, the commit history and the README, so everything
 must be correct, reproducible, honest and professional.
 
 Read this whole file before doing anything. Follow it on every task.
+Read docs/ROADMAP.md and only do the requested day. Keep output terse.
 
 ---
 

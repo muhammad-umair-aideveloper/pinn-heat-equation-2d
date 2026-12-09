@@ -12,16 +12,26 @@ pinn-heat-equation-2d/
 ├── README.md              # Project overview, results table, how to run
 ├── AGENTS.md              # Rules for the AI coding agent
 ├── STRUCTURE.md           # This file
-├── requirements.txt       # Python dependencies
+├── docs/
+│   └── ROADMAP.md         # 30-day improvement plan
+├── requirements.txt       # Pinned runtime dependencies
+├── requirements-dev.txt   # Pinned dev dependencies (pytest, ruff)
+├── pyproject.toml         # Ruff and pytest configuration
+├── Makefile               # Common tasks (install, test, lint, train)
 ├── .gitignore             # Files git must ignore
 ├── LICENSE                # MIT license
 ├── src/
 │   ├── config.py          # All hyperparameters in one place
 │   ├── model.py           # PINN network: (x, y, t) -> T
 │   ├── physics_loss.py    # PDE + initial + boundary losses (autograd)
+│   ├── metrics.py         # Relative L2 and max absolute error metrics
+│   ├── utils.py           # Global seed and logging helpers
 │   ├── train.py           # Training loop, saves model and loss curve
 │   ├── evaluate.py        # Relative L2 error vs exact solution
 │   └── visualize.py       # Creates the heat evolution GIF
+├── tests/
+│   ├── test_physics_loss.py       # PDE/IC/BC zero-residual unit tests
+│   └── test_model_and_metrics.py  # Model shape, seed, and metrics tests
 └── results/
     ├── pinn.pt            # Trained model weights
     ├── loss_curve.png     # Loss of each term vs epoch

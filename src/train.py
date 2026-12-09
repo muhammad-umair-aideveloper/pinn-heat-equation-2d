@@ -27,6 +27,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
+from src.utils import set_global_seed
 from src.visualize import plot_loss_curve
 
 
@@ -42,8 +43,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     # 1. Reproducibility
     if config.device == "cpu":
         torch.set_num_threads(os.cpu_count() or 4)
-    torch.manual_seed(config.seed)
-    np.random.seed(config.seed)
+    set_global_seed(config.seed)
     device = torch.device(config.device)
     print(f"Starting training on device: {device} with random seed: {config.seed}")
     print(

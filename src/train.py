@@ -78,6 +78,8 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     }
 
     start_time = time.time()
+    best_loss = float("inf")
+    best_model_path = config.results_dir / "best_pinn.pt"
     config.results_dir.mkdir(parents=True, exist_ok=True)
 
     # 3. Main Optimization Loop
@@ -103,6 +105,13 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         total_loss.backward()
         optimizer.step()
         scheduler.step()
+
+        if loss_dict["loss_total"] < best_loss:
+            best_loss = loss_dict["loss_total"]
+            torch.save(
+                {"model_state_dict": model.state_dict(), "config": config, "best_loss": best_loss},
+                best_model_path,
+            )
 
         # Periodic logging
         if epoch == 1 or epoch % config.log_frequency == 0 or epoch == config.epochs:

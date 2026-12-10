@@ -2,6 +2,8 @@
 
 import logging
 import random
+from pathlib import Path
+from typing import Any, Dict
 
 import numpy as np
 import torch
@@ -37,3 +39,18 @@ def set_global_seed(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def load_checkpoint(checkpoint_path: Path, device: torch.device) -> Dict[str, Any]:
+    """Load a saved PINN checkpoint dictionary from disk.
+
+    Args:
+        checkpoint_path: Path to the .pt checkpoint file.
+        device: Target torch device for mapping tensors.
+
+    Returns:
+        Dictionary containing 'model_state_dict' and training metadata.
+    """
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"Checkpoint not found at {checkpoint_path}")
+    return torch.load(checkpoint_path, map_location=device, weights_only=False)

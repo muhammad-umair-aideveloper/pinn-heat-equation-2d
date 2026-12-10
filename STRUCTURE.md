@@ -14,6 +14,8 @@ pinn-heat-equation-2d/
 ├── STRUCTURE.md           # This file
 ├── docs/
 │   └── ROADMAP.md         # 30-day improvement plan
+├── configs/
+│   └── default.yaml       # Default YAML hyperparameters
 ├── requirements.txt       # Pinned runtime dependencies
 ├── requirements-dev.txt   # Pinned dev dependencies (pytest, ruff)
 ├── pyproject.toml         # Ruff and pytest configuration
@@ -31,7 +33,8 @@ pinn-heat-equation-2d/
 │   └── visualize.py       # Creates the heat evolution GIF
 ├── tests/
 │   ├── test_physics_loss.py       # PDE/IC/BC zero-residual unit tests
-│   └── test_model_and_metrics.py  # Model shape, seed, and metrics tests
+│   ├── test_model_and_metrics.py  # Model shape, seed, and metrics tests
+│   └── test_config.py             # YAML config loader and CLI override tests
 └── results/
     ├── pinn.pt            # Trained model weights
     ├── loss_curve.png     # Loss of each term vs epoch

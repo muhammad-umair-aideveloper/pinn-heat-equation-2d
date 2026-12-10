@@ -77,6 +77,8 @@ pinn-heat-equation-2d/
 ├── requirements.txt       # Pinned dependencies (CPU-compatible)
 ├── .gitignore             # Virtual environments and build exclusions
 ├── LICENSE                # MIT License
+├── configs/
+│   └── default.yaml       # Default YAML hyperparameters
 ├── src/
 │   ├── config.py          # Centralized configuration dataclass
 │   ├── model.py           # 4-layer MLP PINN architecture
@@ -85,7 +87,9 @@ pinn-heat-equation-2d/
 │   ├── evaluate.py        # Grid evaluation and relative L2 error benchmarking
 │   └── visualize.py       # 3-panel heat evolution animated GIF generator
 ├── tests/
-│   └── test_physics_loss.py  # Unit tests verifying exact analytical zero-residual
+│   ├── test_physics_loss.py     # Unit tests verifying exact analytical zero-residual
+│   ├── test_model_and_metrics.py # Model shape, seed, and metrics tests
+│   └── test_config.py           # YAML config loader and CLI override tests
 └── results/
     ├── pinn.pt            # Checkpoint with trained model weights and metadata
     ├── loss_curve.png     # Multi-term loss convergence curve
@@ -111,14 +115,15 @@ pip install -r requirements.txt
 # 3. Run unit test suite
 python tests/test_physics_loss.py
 
-# 4. Train the PINN (5000 epochs)
-python src/train.py
+# 4. Train the PINN (default YAML config, or versioned run dir with --run-name)
+python src/train.py --config configs/default.yaml
+python src/train.py --config configs/default.yaml --run-name baseline
 
 # 5. Evaluate relative L2 error against exact analytical solution
-python src/evaluate.py
+python src/evaluate.py --run-dir results
 
 # 6. Generate 3-panel heat evolution GIF
-python src/visualize.py
+python src/visualize.py --run-dir results
 ```
 
 ---

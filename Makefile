@@ -1,5 +1,7 @@
 PYTHON ?= .venv/Scripts/python.exe
 PIP ?= .venv/Scripts/pip.exe
+CONFIG ?= configs/default.yaml
+RUN ?= results
 
 .PHONY: install test lint format train evaluate visualize
 
@@ -16,10 +18,10 @@ format:
 	$(PYTHON) -m ruff format src/ tests/
 
 train:
-	$(PYTHON) src/train.py
+	$(PYTHON) src/train.py --config $(CONFIG)
 
 evaluate:
-	$(PYTHON) src/evaluate.py
+	$(PYTHON) src/evaluate.py --run-dir $(RUN)
 
 visualize:
-	$(PYTHON) src/visualize.py
+	$(PYTHON) src/visualize.py --run-dir $(RUN)

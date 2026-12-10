@@ -13,9 +13,8 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
-import numpy as np
 import torch
 import torch.optim as optim
 
@@ -24,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.config import PINNConfig
+from src.config import PINNConfig, load_config, save_config
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
 from src.utils import get_logger, set_global_seed
@@ -114,7 +113,8 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
             current_lr = scheduler.get_last_lr()[0]
             elapsed = time.time() - start_time
             logger.info(
-                "[Epoch %5d/%5d] Total: %.6f | PDE: %.6f | IC: %.6f | BC: %.6f | lr: %.2e | Time: %.1fs",
+                "[Epoch %5d/%5d] Total: %.6f | PDE: %.6f | IC: %.6f | "
+                "BC: %.6f | lr: %.2e | Time: %.1fs",
                 epoch,
                 config.epochs,
                 loss_dict["loss_total"],
@@ -150,39 +150,40 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
 
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments for PINN training."""
-    default_cfg = PINNConfig()
     parser = argparse.ArgumentParser(description="Train 2D Heat Equation PINN.")
     parser.add_argument(
-        "--epochs", type=int, default=default_cfg.epochs, help="Number of training epochs"
+        "--config", type=Path, default=None, help="Path to YAML config file"
     )
+    parser.add_argument("--epochs", type=int, default=None, help="Override training epochs")
+    parser.add_argument("--lr", type=float, default=None, help="Override initial learning rate")
     parser.add_argument(
-        "--lr", type=float, default=default_cfg.learning_rate, help="Initial learning rate"
+        "--n-pde", type=int, default=None, help="Override interior collocation points"
     )
+    parser.add_argument("--log-freq", type=int, default=None, help="Override logging frequency")
+    parser.add_argument("--seed", type=int, default=None, help="Override random seed")
     parser.add_argument(
-        "--n-pde",
-        type=int,
-        default=default_cfg.n_collocation_pde,
-        help="Number of interior collocation points",
-    )
-    parser.add_argument(
-        "--log-freq",
-        type=int,
-        default=default_cfg.log_frequency,
-        help="Logging frequency in epochs",
-    )
-    parser.add_argument(
-        "--seed", type=int, default=default_cfg.seed, help="Random seed for reproducibility"
+        "--run-name", type=str, default=None, help="Optional run name for versioned output dir"
     )
     return parser.parse_args()
 
 
+def build_config_from_args(args: argparse.Namespace) -> PINNConfig:
+    """Load YAML/default config and apply CLI overrides."""
+    cfg = load_config(args.config)
+    if args.epochs is not None:
+        cfg.epochs = args.epochs
+    if args.lr is not None:
+        cfg.learning_rate = args.lr
+    if args.n_pde is not None:
+        cfg.n_collocation_pde = args.n_pde
+    if args.log_freq is not None:
+        cfg.log_frequency = args.log_freq
+    if args.seed is not None:
+        cfg.seed = args.seed
+    return cfg
+
+
 if __name__ == "__main__":
     args = parse_args()
-    cfg = PINNConfig(
-        epochs=args.epochs,
-        learning_rate=args.lr,
-        n_collocation_pde=args.n_pde,
-        log_frequency=args.log_freq,
-        seed=args.seed,
-    )
+    cfg = build_config_from_args(args)
     train_pinn(cfg)

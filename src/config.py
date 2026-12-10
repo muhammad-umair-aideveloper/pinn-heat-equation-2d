@@ -4,9 +4,11 @@ Defines all physics constants, neural network hyperparameters, training settings
 and filesystem paths. Centralizing these prevents hardcoded magic numbers.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List, Optional
+
+import yaml
 
 
 @dataclass
@@ -59,3 +61,39 @@ class PINNConfig:
     loss_curve_path: Path = Path("results/loss_curve.png")
     metrics_path: Path = Path("results/metrics.md")
     gif_path: Path = Path("results/heat_evolution.gif")
+
+
+def load_config(config_path: Optional[Path] = None) -> PINNConfig:
+    """Load PINNConfig from a YAML file, falling back to defaults.
+
+    Args:
+        config_path: Optional path to a YAML configuration file.
+
+    Returns:
+        Populated PINNConfig instance.
+    """
+    if config_path is None:
+        return PINNConfig()
+    with open(config_path, "r", encoding="utf-8") as f:
+        data: Dict[str, Any] = yaml.safe_load(f) or {}
+    path_fields = {"results_dir", "model_path", "loss_curve_path", "metrics_path", "gif_path"}
+    for key in path_fields:
+        if key in data and data[key] is not None:
+            data[key] = Path(data[key])
+    return PINNConfig(**data)
+
+
+def save_config(config: PINNConfig, save_path: Path) -> None:
+    """Save a PINNConfig instance to a YAML file.
+
+    Args:
+        config: PINNConfig instance to serialize.
+        save_path: Destination YAML file path.
+    """
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    data = asdict(config)
+    for key, val in data.items():
+        if isinstance(val, Path):
+            data[key] = str(val)
+    with open(save_path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(data, f, sort_keys=False)

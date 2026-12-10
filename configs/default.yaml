@@ -1,0 +1,37 @@
+# Default configuration for 2D Heat Equation PINN
+alpha: 0.01
+x_min: 0.0
+x_max: 1.0
+y_min: 0.0
+y_max: 1.0
+t_min: 0.0
+t_max: 1.0
+
+input_dim: 3
+hidden_dim: 64
+num_hidden_layers: 4
+output_dim: 1
+
+n_collocation_pde: 5000
+n_collocation_ic: 1000
+n_collocation_bc: 1000
+
+epochs: 5000
+learning_rate: 0.001
+log_frequency: 100
+seed: 42
+device: cpu
+
+weight_pde: 1.0
+weight_ic: 20.0
+weight_bc: 20.0
+
+eval_grid_size: 50
+eval_times:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 1.0
+
+gif_frames: 40
+gif_fps: 10

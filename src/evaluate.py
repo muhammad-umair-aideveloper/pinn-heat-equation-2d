@@ -122,14 +122,16 @@ def write_metrics_markdown(
         f"- **Spatial Resolution**: {config.eval_grid_size} x {config.eval_grid_size} uniform grid",
         f"- **Thermal Diffusivity (alpha)**: {config.alpha}",
         f"- **Training Epochs**: {config.epochs}",
-        f"- **Collocation Points**: {config.n_collocation_pde} interior, {config.n_collocation_ic} IC, {config.n_collocation_bc} BC",
+        f"- **Collocation Points**: {config.n_collocation_pde} interior, "
+        f"{config.n_collocation_ic} IC, {config.n_collocation_bc} BC",
         f"- **Training Time**: {train_time:.2f} s",
         "",
         "## Relative $L_2$ Error vs Exact Solution",
         "",
         "Exact solution: $T(x, y, t) = \\sin(\\pi x) \\sin(\\pi y) \\exp(-2 \\pi^2 \\alpha t)$",
         "",
-        "| Time ($t$) | Relative $L_2$ Error (%) | Max Absolute Error | Mean Absolute Error | Status |",
+        "| Time ($t$) | Relative $L_2$ Error (%) | Max Absolute Error | "
+        "Mean Absolute Error | Status |",
         "|:---:|:---:|:---:|:---:|:---:|",
     ]
 
@@ -140,7 +142,8 @@ def write_metrics_markdown(
         if pct >= 2.0:
             all_below_target = False
         lines.append(
-            f"| {t:.2f} | {pct:.4f}% | {m['max_abs_error']:.6f} | {m['mean_abs_error']:.6f} | {status} |"
+            f"| {t:.2f} | {pct:.4f}% | {m['max_abs_error']:.6f} | "
+            f"{m['mean_abs_error']:.6f} | {status} |"
         )
 
     lines.append("")
@@ -149,11 +152,13 @@ def write_metrics_markdown(
     lines.append("")
     if all_below_target:
         lines.append(
-            "> [!NOTE]\n> All evaluation snapshots met the scholarship target of relative $L_2$ error < 2.0%."
+            "> [!NOTE]\n> All evaluation snapshots met the scholarship target "
+            "of relative $L_2$ error < 2.0%."
         )
     else:
         lines.append(
-            "> [!WARNING]\n> Some evaluation snapshots exceed 2.0%. Fine-tuning or extended training recommended."
+            "> [!WARNING]\n> Some evaluation snapshots exceed 2.0%. "
+            "Fine-tuning or extended training recommended."
         )
 
     with open(save_path, "w", encoding="utf-8") as f:
@@ -170,7 +175,8 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     device = torch.device(config.device)
     if not config.model_path.exists():
         raise FileNotFoundError(
-            f"Model checkpoint not found at {config.model_path}. Run training first via src/train.py"
+            f"Model checkpoint not found at {config.model_path}. "
+            "Run training first via src/train.py"
         )
 
     checkpoint = torch.load(config.model_path, map_location=device, weights_only=False)
@@ -192,7 +198,8 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     for t, m in results.items():
         status = "PASSED" if m["rel_l2_error_pct"] < 2.0 else "FAILED"
         print(
-            f"{t:10.2f} | {m['rel_l2_error_pct']:17.4f}% | {m['max_abs_error']:15.6f} | {status:>12}"
+            f"{t:10.2f} | {m['rel_l2_error_pct']:17.4f}% | "
+            f"{m['max_abs_error']:15.6f} | {status:>12}"
         )
     print("====================================================\n")
 

@@ -1,7 +1,7 @@
 """Unit tests for 2D Heat Equation PINN physics loss and model architecture.
 
 Tests:
-    Test A: Verify PDE residual equals zero (within float64 precision < 1e-5) for the exact solution.
+    Test A: Verify PDE residual equals zero (< 1e-5 in float64) for exact solution.
     Test B: Verify initial condition loss equals zero for the exact initial temperature profile.
     Test C: Verify boundary condition loss equals zero when boundary temperatures vanish.
     Test D: Verify model output shape (N, 1) and finite loss outputs (no NaN or Inf).
@@ -171,7 +171,8 @@ def test_d_model_shape_and_finite_loss() -> None:
         assert torch.isfinite(param.grad).all(), "Non-finite gradient detected"
 
     print(
-        f"[Test D] Forward shape, finite losses, and backward grads verified. Total loss: {loss_dict['loss_total']:.4f}"
+        "[Test D] Forward shape, finite losses, and backward grads verified. "
+        f"Total loss: {loss_dict['loss_total']:.4f}"
     )
 
 

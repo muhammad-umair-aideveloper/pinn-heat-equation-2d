@@ -22,6 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
+from src.metrics import compute_error_summary
 from src.model import HeatPINN
 from src.utils import get_logger
 from src.visualize import exact_solution_np
@@ -67,25 +68,9 @@ def evaluate_relative_l2_errors(
             T_pred = pred_flat.reshape((n_grid, n_grid))
             T_exact = exact_solution_np(X, Y, t, config.alpha)
 
-            diff = T_pred - T_exact
-            l2_error = float(np.linalg.norm(diff))
-            l2_norm_exact = float(np.linalg.norm(T_exact))
-
-            if l2_norm_exact > 0:
-                rel_l2_error = l2_error / l2_norm_exact
-            else:
-                rel_l2_error = l2_error
-
-            max_abs_error = float(np.max(np.abs(diff)))
-            mean_abs_error = float(np.mean(np.abs(diff)))
-
-            results[t] = {
-                "rel_l2_error": rel_l2_error,
-                "rel_l2_error_pct": rel_l2_error * 100.0,
-                "max_abs_error": max_abs_error,
-                "mean_abs_error": mean_abs_error,
-                "l2_exact": l2_norm_exact,
-            }
+            summary = compute_error_summary(T_pred, T_exact)
+            summary["l2_exact"] = float(np.linalg.norm(T_exact))
+            results[t] = summary
 
     return results
 

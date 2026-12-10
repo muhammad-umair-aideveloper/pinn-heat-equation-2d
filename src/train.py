@@ -9,9 +9,11 @@ Features:
 """
 
 import argparse
+import json
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -142,8 +144,25 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     )
     logger.info("Model saved to: %s", config.model_path)
 
-    # 5. Plot Loss Curves
+    # 5. Plot Loss Curves & Save Config/Metrics Snapshot
     plot_loss_curve(loss_history, config.loss_curve_path)
+    save_config(config, config.results_dir / "config.yaml")
+    metrics_json_path = config.results_dir / "metrics.json"
+    with open(metrics_json_path, "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "final_losses": {
+                    k: loss_history[k][-1]
+                    for k in ["loss_total", "loss_pde", "loss_ic", "loss_bc"]
+                },
+                "training_time_seconds": total_training_time,
+                "epochs": config.epochs,
+                "seed": config.seed,
+            },
+            f,
+            indent=2,
+        )
+    logger.info("Saved config.yaml and metrics.json to: %s", config.results_dir)
 
     return loss_history
 
@@ -167,6 +186,21 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def resolve_run_dir(config: PINNConfig, run_name: Optional[str]) -> PINNConfig:
+    """Create a versioned run directory results/<timestamp>_<run_name>/ when run_name is given."""
+    if not run_name:
+        return config
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = config.results_dir / f"{timestamp}_{run_name}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    config.results_dir = run_dir
+    config.model_path = run_dir / "pinn.pt"
+    config.loss_curve_path = run_dir / "loss_curve.png"
+    config.metrics_path = run_dir / "metrics.md"
+    config.gif_path = run_dir / "heat_evolution.gif"
+    return config
+
+
 def build_config_from_args(args: argparse.Namespace) -> PINNConfig:
     """Load YAML/default config and apply CLI overrides."""
     cfg = load_config(args.config)
@@ -180,7 +214,7 @@ def build_config_from_args(args: argparse.Namespace) -> PINNConfig:
         cfg.log_frequency = args.log_freq
     if args.seed is not None:
         cfg.seed = args.seed
-    return cfg
+    return resolve_run_dir(cfg, args.run_name)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ Provides functions to:
    and absolute error map over time.
 """
 
+import argparse
 import sys
 from pathlib import Path
 from typing import Dict, List
@@ -25,7 +26,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
-from src.utils import get_logger
+from src.utils import get_logger, load_checkpoint
 
 logger = get_logger("pinn.visualize")
 
@@ -226,15 +227,20 @@ def generate_heat_evolution_gif(
 if __name__ == "__main__":
     from src.model import HeatPINN
 
+    parser = argparse.ArgumentParser(description="Visualize 2D Heat Equation PINN.")
+    parser.add_argument(
+        "--run-dir", type=Path, default=None, help="Run directory containing pinn.pt"
+    )
+    args = parser.parse_args()
+
     cfg = PINNConfig()
+    if args.run_dir is not None:
+        cfg.results_dir = args.run_dir
+        cfg.model_path = args.run_dir / "pinn.pt"
+        cfg.gif_path = args.run_dir / "heat_evolution.gif"
+
     dev = torch.device(cfg.device)
-
-    if not cfg.model_path.exists():
-        raise FileNotFoundError(
-            f"Checkpoint not found at {cfg.model_path}. Train the model first via src/train.py"
-        )
-
-    checkpoint = torch.load(cfg.model_path, map_location=dev, weights_only=False)
+    checkpoint = load_checkpoint(cfg.model_path, dev)
     net = HeatPINN(
         input_dim=cfg.input_dim,
         hidden_dim=cfg.hidden_dim,

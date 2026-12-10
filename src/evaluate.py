@@ -8,6 +8,7 @@ against the exact analytical solution:
 Outputs the results to stdout and saves a Markdown summary table into results/metrics.md.
 """
 
+import argparse
 import platform
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig
 from src.metrics import compute_error_summary
 from src.model import HeatPINN
-from src.utils import get_logger
+from src.utils import get_logger, load_checkpoint
 from src.visualize import exact_solution_np
 
 logger = get_logger("pinn.evaluate")
@@ -158,13 +159,7 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
         config = PINNConfig()
 
     device = torch.device(config.device)
-    if not config.model_path.exists():
-        raise FileNotFoundError(
-            f"Model checkpoint not found at {config.model_path}. "
-            "Run training first via src/train.py"
-        )
-
-    checkpoint = torch.load(config.model_path, map_location=device, weights_only=False)
+    checkpoint = load_checkpoint(config.model_path, device)
     model = HeatPINN(
         input_dim=config.input_dim,
         hidden_dim=config.hidden_dim,
@@ -193,4 +188,14 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
 
 
 if __name__ == "__main__":
-    run_evaluation()
+    parser = argparse.ArgumentParser(description="Evaluate 2D Heat Equation PINN.")
+    parser.add_argument(
+        "--run-dir", type=Path, default=None, help="Run directory containing pinn.pt"
+    )
+    args = parser.parse_args()
+    cfg = PINNConfig()
+    if args.run_dir is not None:
+        cfg.results_dir = args.run_dir
+        cfg.model_path = args.run_dir / "pinn.pt"
+        cfg.metrics_path = args.run_dir / "metrics.md"
+    run_evaluation(cfg)

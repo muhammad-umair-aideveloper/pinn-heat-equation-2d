@@ -9,6 +9,7 @@ Features:
 """
 
 import argparse
+import csv
 import json
 import os
 import sys
@@ -178,6 +179,21 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     # 5. Plot Loss Curves & Save Config/Metrics Snapshot
     plot_loss_curve(loss_history, config.loss_curve_path)
     save_config(config, config.results_dir / "config.yaml")
+
+    history_csv_path = config.results_dir / "history.csv"
+    with open(history_csv_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["epoch", "loss_total", "loss_pde", "loss_ic", "loss_bc"])
+        for i in range(len(loss_history["epochs"])):
+            writer.writerow(
+                [
+                    loss_history["epochs"][i],
+                    loss_history["loss_total"][i],
+                    loss_history["loss_pde"][i],
+                    loss_history["loss_ic"][i],
+                    loss_history["loss_bc"][i],
+                ]
+            )
     metrics_json_path = config.results_dir / "metrics.json"
     with open(metrics_json_path, "w", encoding="utf-8") as f:
         json.dump(

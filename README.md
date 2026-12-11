@@ -62,7 +62,8 @@ $$\mathcal{L}_{\text{total}} = w_{\text{pde}} \mathcal{L}_{\text{pde}} + w_{\tex
 ### Collocation Sampling & Optimization (`src/train.py`)
 - **Collocation Points**: Dynamically resampled every epoch ($N_{\text{pde}} = 5000$, $N_{\text{ic}} = 1000$, $N_{\text{bc}} = 1000$).
 - **Optimizer**: Adam ($\beta_1 = 0.9, \beta_2 = 0.999$, initial learning rate $\eta = 1 \times 10^{-3}$).
-- **Scheduler**: Cosine Annealing learning rate scheduler ($\eta_{\min} = 1 \times 10^{-5}$).
+- **Scheduler**: Configurable (`none` | `cosine` | `step` | `exponential`; default `none` in `configs/default.yaml`).
+- **Optional Extensions (OFF by default)**: Random Fourier Features (`fourier_features_enabled: false`) and gradient-norm adaptive loss balancing (`adaptive_loss_enabled: false`).
 - **Device**: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz, CPU only (no GPU).
 
 ---

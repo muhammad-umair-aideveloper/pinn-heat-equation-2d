@@ -13,7 +13,8 @@ pinn-heat-equation-2d/
 ├── AGENTS.md              # Rules for the AI coding agent
 ├── STRUCTURE.md           # This file
 ├── docs/
-│   └── ROADMAP.md         # 30-day improvement plan
+│   ├── ROADMAP.md         # 30-day improvement plan
+│   └── BASELINE.md        # Baseline config, seed, runtime, and metrics
 ├── configs/
 │   └── default.yaml       # Default YAML hyperparameters
 ├── requirements.txt       # Pinned runtime dependencies
@@ -25,6 +26,7 @@ pinn-heat-equation-2d/
 ├── src/
 │   ├── config.py          # All hyperparameters in one place
 │   ├── model.py           # PINN network: (x, y, t) -> T
+│   ├── fourier_features.py # Optional Random Fourier Features embedding
 │   ├── physics_loss.py    # PDE + initial + boundary losses (autograd)
 │   ├── metrics.py         # Relative L2 and max absolute error metrics
 │   ├── utils.py           # Global seed and logging helpers
@@ -35,6 +37,8 @@ pinn-heat-equation-2d/
 │   ├── test_physics_loss.py       # PDE/IC/BC zero-residual unit tests
 │   ├── test_model_and_metrics.py  # Model shape, seed, and metrics tests
 │   └── test_config.py             # YAML config loader and CLI override tests
+│   └── test_fourier_features.py   # Fourier feature embedding tests
+│   └── test_adaptive_and_scheduler.py # Adaptive loss and scheduler tests
 └── results/
     ├── pinn.pt            # Trained model weights
     ├── loss_curve.png     # Loss of each term vs epoch

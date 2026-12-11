@@ -41,6 +41,7 @@ class PINNConfig:
     # Training parameters
     epochs: int = 5000
     learning_rate: float = 1e-3
+    scheduler: str = "none"  # none | cosine | step | exponential
     log_frequency: int = 100
     seed: int = 42
     device: str = "cpu"

@@ -34,6 +34,24 @@ from src.visualize import plot_loss_curve
 logger = get_logger("pinn.train")
 
 
+def build_scheduler(
+    optimizer: optim.Optimizer, config: PINNConfig
+) -> Optional[optim.lr_scheduler.LRScheduler]:
+    """Build an LR scheduler from config.scheduler (none, cosine, step, exponential)."""
+    name = config.scheduler.lower()
+    if name == "none":
+        return None
+    if name == "cosine":
+        return optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=config.epochs, eta_min=1e-5
+        )
+    if name == "step":
+        return optim.lr_scheduler.StepLR(optimizer, step_size=max(config.epochs // 4, 1), gamma=0.5)
+    if name == "exponential":
+        return optim.lr_scheduler.ExponentialLR(optimizer, gamma=0.999)
+    raise ValueError(f"Unknown scheduler '{config.scheduler}'. Use none|cosine|step|exponential.")
+
+
 def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     """Train the PINN model according to the provided configuration.
 
@@ -63,11 +81,14 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         hidden_dim=config.hidden_dim,
         num_hidden_layers=config.num_hidden_layers,
         output_dim=config.output_dim,
+        fourier_features_enabled=config.fourier_features_enabled,
+        fourier_num_features=config.fourier_num_features,
+        fourier_sigma=config.fourier_sigma,
+        seed=config.seed,
     ).to(device)
 
     optimizer = optim.Adam(model.parameters(), lr=config.learning_rate)
-    # Cosine annealing scheduler helps fine-tune gradients towards target relative L2 error
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config.epochs, eta_min=1e-5)
+    scheduler = build_scheduler(optimizer, config)
 
     loss_history: Dict[str, List[float]] = {
         "epochs": [],
@@ -104,7 +125,8 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         # Backpropagation
         total_loss.backward()
         optimizer.step()
-        scheduler.step()
+        if scheduler is not None:
+            scheduler.step()
 
         if loss_dict["loss_total"] < best_loss:
             best_loss = loss_dict["loss_total"]
@@ -121,7 +143,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
             loss_history["loss_ic"].append(loss_dict["loss_ic"])
             loss_history["loss_bc"].append(loss_dict["loss_bc"])
 
-            current_lr = scheduler.get_last_lr()[0]
+            current_lr = optimizer.param_groups[0]["lr"]
             elapsed = time.time() - start_time
             logger.info(
                 "[Epoch %5d/%5d] Total: %.6f | PDE: %.6f | IC: %.6f | "

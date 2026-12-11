@@ -2,7 +2,9 @@
 
 import math
 
+import pytest
 import torch
+import torch.optim as optim
 
 from src.config import PINNConfig
 from src.model import HeatPINN
@@ -13,6 +15,7 @@ from src.physics_loss import (
     compute_pde_residual_loss,
     sample_collocation_points,
 )
+from src.train import build_scheduler
 
 
 def test_adaptive_weights_finite_positive_and_update() -> None:
@@ -34,3 +37,25 @@ def test_adaptive_weights_finite_positive_and_update() -> None:
     for w in (w_pde, w_ic, w_bc):
         assert math.isfinite(w), f"Weight is not finite: {w}"
         assert w > 0.0, f"Weight must be positive: {w}"
+
+
+def test_scheduler_config_selection() -> None:
+    """Verify build_scheduler returns expected scheduler class or None."""
+    model = HeatPINN()
+    opt = optim.Adam(model.parameters(), lr=1e-3)
+
+    assert build_scheduler(opt, PINNConfig(scheduler="none")) is None
+    assert isinstance(
+        build_scheduler(opt, PINNConfig(scheduler="cosine", epochs=10)),
+        optim.lr_scheduler.CosineAnnealingLR,
+    )
+    assert isinstance(
+        build_scheduler(opt, PINNConfig(scheduler="step", epochs=10)),
+        optim.lr_scheduler.StepLR,
+    )
+    assert isinstance(
+        build_scheduler(opt, PINNConfig(scheduler="exponential", epochs=10)),
+        optim.lr_scheduler.ExponentialLR,
+    )
+    with pytest.raises(ValueError):
+        build_scheduler(opt, PINNConfig(scheduler="invalid"))

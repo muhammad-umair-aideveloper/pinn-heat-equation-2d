@@ -7,6 +7,7 @@ Provides functions to:
 """
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 from typing import Dict, List
@@ -93,6 +94,26 @@ def plot_loss_curve(
     plt.savefig(save_path, dpi=150)
     plt.close()
     logger.info("Loss curve saved to: %s", save_path)
+
+
+def plot_loss_from_csv(csv_path: Path, save_path: Path) -> None:
+    """Read loss history from history.csv and plot loss component curves."""
+    history: Dict[str, List[float]] = {
+        "epochs": [],
+        "loss_total": [],
+        "loss_pde": [],
+        "loss_ic": [],
+        "loss_bc": [],
+    }
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            history["epochs"].append(float(row["epoch"]))
+            history["loss_total"].append(float(row["loss_total"]))
+            history["loss_pde"].append(float(row["loss_pde"]))
+            history["loss_ic"].append(float(row["loss_ic"]))
+            history["loss_bc"].append(float(row["loss_bc"]))
+    plot_loss_curve(history, save_path)
 
 
 def generate_heat_evolution_gif(
@@ -259,3 +280,6 @@ if __name__ == "__main__":
         n_frames=cfg.gif_frames,
         fps=cfg.gif_fps,
     )
+    history_csv = cfg.results_dir / "history.csv"
+    if history_csv.exists():
+        plot_loss_from_csv(history_csv, cfg.results_dir / "loss_curve.png")

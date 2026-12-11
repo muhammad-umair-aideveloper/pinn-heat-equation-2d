@@ -49,6 +49,9 @@ class PINNConfig:
     weight_pde: float = 1.0
     weight_ic: float = 20.0
     weight_bc: float = 20.0
+    adaptive_loss_enabled: bool = False
+    adaptive_loss_update_freq: int = 100
+    adaptive_loss_ema: float = 0.9
 
     # Evaluation settings
     eval_grid_size: int = 50  # 50x50 spatial grid

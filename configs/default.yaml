@@ -28,6 +28,9 @@ device: cpu
 weight_pde: 1.0
 weight_ic: 20.0
 weight_bc: 20.0
+adaptive_loss_enabled: false
+adaptive_loss_update_freq: 100
+adaptive_loss_ema: 0.9
 
 eval_grid_size: 50
 eval_times:

@@ -209,3 +209,50 @@ def compute_total_loss(
     }
 
     return total_loss, losses_dict
+
+
+class AdaptiveLossBalancer:
+    """Gradient-norm balancing with EMA smoothing for multi-term PINN losses."""
+
+    def __init__(
+        self,
+        w_pde: float = 1.0,
+        w_ic: float = 20.0,
+        w_bc: float = 20.0,
+        ema: float = 0.9,
+    ) -> None:
+        self.w_pde = w_pde
+        self.w_ic = w_ic
+        self.w_bc = w_bc
+        self.ema = ema
+
+    def _grad_norm(self, loss: torch.Tensor, model: nn.Module) -> float:
+        grads = torch.autograd.grad(
+            loss, [p for p in model.parameters() if p.requires_grad],
+            retain_graph=True,
+            allow_unused=True,
+        )
+        sq_sum = sum(float(g.detach().pow(2).sum().item()) for g in grads if g is not None)
+        return math.sqrt(sq_sum) + 1e-8
+
+    def update(
+        self,
+        loss_pde: torch.Tensor,
+        loss_ic: torch.Tensor,
+        loss_bc: torch.Tensor,
+        model: nn.Module,
+    ) -> Tuple[float, float, float]:
+        """Update weights based on inverse gradient norms with EMA smoothing."""
+        g_pde = self._grad_norm(loss_pde, model)
+        g_ic = self._grad_norm(loss_ic, model)
+        g_bc = self._grad_norm(loss_bc, model)
+
+        mean_g = (g_pde + g_ic + g_bc) / 3.0
+        target_pde = max(mean_g / g_pde, 1e-3)
+        target_ic = max(mean_g / g_ic, 1e-3)
+        target_bc = max(mean_g / g_bc, 1e-3)
+
+        self.w_pde = self.ema * self.w_pde + (1.0 - self.ema) * target_pde
+        self.w_ic = self.ema * self.w_ic + (1.0 - self.ema) * target_ic
+        self.w_bc = self.ema * self.w_bc + (1.0 - self.ema) * target_bc
+        return self.w_pde, self.w_ic, self.w_bc

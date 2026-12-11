@@ -29,6 +29,9 @@ class PINNConfig:
     hidden_dim: int = 64
     num_hidden_layers: int = 4
     output_dim: int = 1  # T(x, y, t)
+    fourier_features_enabled: bool = False
+    fourier_num_features: int = 64
+    fourier_sigma: float = 1.0
 
     # Sampling per epoch
     n_collocation_pde: int = 5000  # Resampled interior points

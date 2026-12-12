@@ -166,6 +166,10 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
         hidden_dim=config.hidden_dim,
         num_hidden_layers=config.num_hidden_layers,
         output_dim=config.output_dim,
+        fourier_features_enabled=config.fourier_features_enabled,
+        fourier_num_features=config.fourier_num_features,
+        fourier_sigma=config.fourier_sigma,
+        seed=config.seed,
     ).to(device)
 
     model.load_state_dict(checkpoint["model_state_dict"])

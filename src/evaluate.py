@@ -9,6 +9,7 @@ Outputs the results to stdout and saves a Markdown summary table into results/me
 """
 
 import argparse
+import json
 import platform
 import sys
 from pathlib import Path
@@ -184,6 +185,20 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     print("====================================================\n")
 
     write_metrics_markdown(results, config, checkpoint, config.metrics_path)
+    metrics_json_path = config.results_dir / "metrics.json"
+    existing: Dict = {}
+    if metrics_json_path.exists():
+        with open(metrics_json_path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    existing.update(
+        {
+            "mean_rel_l2_pct": float(np.mean([m["rel_l2_error_pct"] for m in results.values()])),
+            "max_abs_error": float(np.max([m["max_abs_error"] for m in results.values()])),
+            "mean_abs_error": float(np.mean([m["mean_abs_error"] for m in results.values()])),
+        }
+    )
+    with open(metrics_json_path, "w", encoding="utf-8") as f:
+        json.dump(existing, f, indent=2)
     return results
 
 

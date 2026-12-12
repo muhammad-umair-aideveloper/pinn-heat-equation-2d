@@ -203,6 +203,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
                     for k in ["loss_total", "loss_pde", "loss_ic", "loss_bc"]
                 },
                 "training_time_seconds": total_training_time,
+                "num_parameters": sum(p.numel() for p in model.parameters()),
                 "epochs": config.epochs,
                 "seed": config.seed,
             },

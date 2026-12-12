@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.config import PINNConfig
+from src.config import PINNConfig, load_config
 from src.metrics import compute_error_summary
 from src.model import HeatPINN
 from src.utils import get_logger, load_checkpoint
@@ -208,7 +208,10 @@ if __name__ == "__main__":
         "--run-dir", type=Path, default=None, help="Run directory containing pinn.pt"
     )
     args = parser.parse_args()
-    cfg = PINNConfig()
+    if args.run_dir is not None and (args.run_dir / "config.yaml").exists():
+        cfg = load_config(args.run_dir / "config.yaml")
+    else:
+        cfg = PINNConfig()
     if args.run_dir is not None:
         cfg.results_dir = args.run_dir
         cfg.model_path = args.run_dir / "pinn.pt"

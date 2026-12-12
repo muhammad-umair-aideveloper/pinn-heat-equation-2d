@@ -1,0 +1,15 @@
+{
+  "final_losses": {
+    "loss_total": 0.01510999258607626,
+    "loss_pde": 0.013154787942767143,
+    "loss_ic": 3.052951069548726e-05,
+    "loss_bc": 6.723072874592617e-05
+  },
+  "training_time_seconds": 649.9920630455017,
+  "num_parameters": 20801,
+  "epochs": 1000,
+  "seed": 1,
+  "mean_rel_l2_pct": 2.9357533750978573,
+  "max_abs_error": 0.04328688234090795,
+  "mean_abs_error": 0.010759787286174462
+}

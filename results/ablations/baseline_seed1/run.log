@@ -1,0 +1,29 @@
+10:44:08 | INFO | Starting training on device: cpu with random seed: 1
+10:44:08 | INFO | Hyperparameters: 1000 epochs, lr=0.001, alpha=0.01, n_collocation_pde=5000
+10:44:19 | INFO | [Epoch     1/ 1000] Total: 6.951495 | PDE: 0.203765 | IC: 0.269195 | BC: 0.068192 | lr: 1.00e-03 | Time: 0.5s
+10:44:53 | INFO | [Epoch   100/ 1000] Total: 1.524089 | PDE: 0.086530 | IC: 0.050631 | BC: 0.021247 | lr: 9.76e-04 | Time: 34.7s
+10:45:26 | INFO | [Epoch   200/ 1000] Total: 0.222516 | PDE: 0.023519 | IC: 0.005551 | BC: 0.004399 | lr: 9.05e-04 | Time: 67.3s
+10:45:59 | INFO | [Epoch   300/ 1000] Total: 0.062506 | PDE: 0.006884 | IC: 0.001668 | BC: 0.001113 | lr: 7.96e-04 | Time: 100.3s
+10:46:36 | INFO | [Epoch   400/ 1000] Total: 0.042883 | PDE: 0.004337 | IC: 0.001280 | BC: 0.000648 | lr: 6.58e-04 | Time: 137.7s
+10:47:08 | INFO | [Epoch   500/ 1000] Total: 0.035197 | PDE: 0.003300 | IC: 0.000949 | BC: 0.000646 | lr: 5.05e-04 | Time: 169.1s
+10:47:42 | INFO | [Epoch   600/ 1000] Total: 0.028719 | PDE: 0.002841 | IC: 0.000798 | BC: 0.000496 | lr: 3.52e-04 | Time: 203.5s
+10:48:21 | INFO | [Epoch   700/ 1000] Total: 0.025440 | PDE: 0.002582 | IC: 0.000664 | BC: 0.000479 | lr: 2.14e-04 | Time: 242.0s
+10:48:58 | INFO | [Epoch   800/ 1000] Total: 0.023497 | PDE: 0.002406 | IC: 0.000611 | BC: 0.000444 | lr: 1.05e-04 | Time: 279.1s
+10:49:33 | INFO | [Epoch   900/ 1000] Total: 0.024051 | PDE: 0.002363 | IC: 0.000598 | BC: 0.000486 | lr: 3.42e-05 | Time: 314.2s
+10:50:09 | INFO | [Epoch  1000/ 1000] Total: 0.023294 | PDE: 0.002371 | IC: 0.000612 | BC: 0.000434 | lr: 1.00e-05 | Time: 349.9s
+10:50:09 | INFO | Training completed in 349.85 seconds.
+10:50:09 | INFO | Model saved to: results\ablations\baseline_seed1\pinn.pt
+10:50:10 | INFO | Loss curve saved to: results\ablations\baseline_seed1\loss_curve.png
+10:50:10 | INFO | Saved config.yaml and metrics.json to: results\ablations\baseline_seed1
+10:50:26 | INFO | Loaded trained checkpoint from: results\ablations\baseline_seed1\pinn.pt
+10:50:26 | INFO | Evaluation metrics successfully written to: results\ablations\baseline_seed1\metrics.md
+
+================ EVALUATION SUMMARY ================
+  Time (t) |   Rel L2 Error (%) |   Max Abs Error |       Status
+-----------------------------------------------------------------
+      0.00 |            5.0034% |        0.095851 |       FAILED
+      0.25 |            5.4493% |        0.105584 |       FAILED
+      0.50 |            5.8907% |        0.105190 |       FAILED
+      1.00 |            5.5578% |        0.080847 |       FAILED
+====================================================
+

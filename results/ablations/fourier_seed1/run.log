@@ -1,0 +1,29 @@
+11:01:18 | INFO | Starting training on device: cpu with random seed: 1
+11:01:18 | INFO | Hyperparameters: 1000 epochs, lr=0.001, alpha=0.01, n_collocation_pde=5000
+11:01:24 | INFO | [Epoch     1/ 1000] Total: 16.126299 | PDE: 7.781670 | IC: 0.252565 | BC: 0.164667 | lr: 1.00e-03 | Time: 0.5s
+11:02:35 | INFO | [Epoch   100/ 1000] Total: 0.198873 | PDE: 0.159019 | IC: 0.000916 | BC: 0.001077 | lr: 9.76e-04 | Time: 71.4s
+11:03:39 | INFO | [Epoch   200/ 1000] Total: 0.076425 | PDE: 0.063102 | IC: 0.000292 | BC: 0.000374 | lr: 9.05e-04 | Time: 135.7s
+11:04:52 | INFO | [Epoch   300/ 1000] Total: 0.041172 | PDE: 0.034888 | IC: 0.000107 | BC: 0.000207 | lr: 7.96e-04 | Time: 208.5s
+11:05:56 | INFO | [Epoch   400/ 1000] Total: 0.028958 | PDE: 0.025019 | IC: 0.000065 | BC: 0.000132 | lr: 6.58e-04 | Time: 272.8s
+11:06:58 | INFO | [Epoch   500/ 1000] Total: 0.023109 | PDE: 0.020180 | IC: 0.000045 | BC: 0.000101 | lr: 5.05e-04 | Time: 335.1s
+11:08:02 | INFO | [Epoch   600/ 1000] Total: 0.017868 | PDE: 0.015542 | IC: 0.000041 | BC: 0.000075 | lr: 3.52e-04 | Time: 398.7s
+11:09:04 | INFO | [Epoch   700/ 1000] Total: 0.017043 | PDE: 0.014742 | IC: 0.000038 | BC: 0.000078 | lr: 2.14e-04 | Time: 461.1s
+11:10:15 | INFO | [Epoch   800/ 1000] Total: 0.015426 | PDE: 0.013522 | IC: 0.000031 | BC: 0.000064 | lr: 1.05e-04 | Time: 532.0s
+11:11:22 | INFO | [Epoch   900/ 1000] Total: 0.015383 | PDE: 0.013368 | IC: 0.000031 | BC: 0.000070 | lr: 3.42e-05 | Time: 599.1s
+11:12:13 | INFO | [Epoch  1000/ 1000] Total: 0.015110 | PDE: 0.013155 | IC: 0.000031 | BC: 0.000067 | lr: 1.00e-05 | Time: 650.0s
+11:12:13 | INFO | Training completed in 649.99 seconds.
+11:12:13 | INFO | Model saved to: results\ablations\fourier_seed1\pinn.pt
+11:12:15 | INFO | Loss curve saved to: results\ablations\fourier_seed1\loss_curve.png
+11:12:15 | INFO | Saved config.yaml and metrics.json to: results\ablations\fourier_seed1
+11:12:32 | INFO | Loaded trained checkpoint from: results\ablations\fourier_seed1\pinn.pt
+11:12:32 | INFO | Evaluation metrics successfully written to: results\ablations\fourier_seed1\metrics.md
+
+================ EVALUATION SUMMARY ================
+  Time (t) |   Rel L2 Error (%) |   Max Abs Error |       Status
+-----------------------------------------------------------------
+      0.00 |            1.2063% |        0.030804 |       PASSED
+      0.25 |            2.2183% |        0.028669 |       FAILED
+      0.50 |            3.5276% |        0.040540 |       FAILED
+      1.00 |            4.7908% |        0.043287 |       FAILED
+====================================================
+

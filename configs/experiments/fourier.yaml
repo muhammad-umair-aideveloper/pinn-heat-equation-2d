@@ -1,0 +1,5 @@
+# Fourier features experiment
+scheduler: cosine
+fourier_features_enabled: true
+fourier_num_features: 64
+fourier_sigma: 1.0

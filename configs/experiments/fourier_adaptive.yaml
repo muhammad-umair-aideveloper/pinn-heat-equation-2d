@@ -1,0 +1,8 @@
+# Combined Fourier features + adaptive loss balancing experiment
+scheduler: cosine
+fourier_features_enabled: true
+fourier_num_features: 64
+fourier_sigma: 1.0
+adaptive_loss_enabled: true
+adaptive_loss_update_freq: 100
+adaptive_loss_ema: 0.9

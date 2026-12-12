@@ -1,0 +1,2 @@
+# Baseline experiment: identical to default.yaml
+scheduler: cosine

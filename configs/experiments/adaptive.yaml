@@ -1,0 +1,5 @@
+# Adaptive loss balancing experiment
+scheduler: cosine
+adaptive_loss_enabled: true
+adaptive_loss_update_freq: 100
+adaptive_loss_ema: 0.9

@@ -3,7 +3,7 @@ PIP ?= .venv/Scripts/pip.exe
 CONFIG ?= configs/default.yaml
 RUN ?= results
 
-.PHONY: install test lint format train evaluate visualize
+.PHONY: install test lint format train evaluate visualize ablate
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -25,3 +25,8 @@ evaluate:
 
 visualize:
 	$(PYTHON) src/visualize.py --run-dir $(RUN)
+
+ablate:
+	$(PYTHON) scripts/run_experiments.py
+	$(PYTHON) scripts/aggregate_results.py
+	$(PYTHON) scripts/plot_comparison.py

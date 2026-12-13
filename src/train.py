@@ -29,6 +29,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig, load_config, save_config
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
+from src.sampling import sample_uniform_points, select_top_residual_points
 from src.utils import get_logger, resolve_device, set_global_seed
 from src.visualize import plot_loss_curve
 
@@ -104,6 +105,8 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     best_loss = float("inf")
     best_model_path = config.results_dir / "best_pinn.pt"
     config.results_dir.mkdir(parents=True, exist_ok=True)
+    adaptive_config = config.sampling.adaptive
+    adaptive_points: torch.Tensor | None = None
 
     # 3. Main Optimization Loop
     for epoch in range(1, config.epochs + 1):
@@ -112,6 +115,14 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
 
         # Resample collocation points fresh every epoch
         x_pde, y_pde, t_pde, ic_pts, bc_pts = sample_collocation_points(config, device)
+        if adaptive_config.enabled and adaptive_points is not None:
+            xyt_pde = torch.cat((x_pde, y_pde, t_pde), dim=1)
+            xyt_pde = torch.cat(
+                (xyt_pde, adaptive_points[-adaptive_config.max_points :]), dim=0
+            )
+            x_pde = xyt_pde[:, 0:1].detach().requires_grad_(True)
+            y_pde = xyt_pde[:, 1:2].detach().requires_grad_(True)
+            t_pde = xyt_pde[:, 2:3].detach().requires_grad_(True)
 
         # Compute multi-term physics loss
         total_loss, loss_dict = compute_total_loss(
@@ -129,6 +140,32 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         optimizer.step()
         if scheduler is not None:
             scheduler.step()
+
+        if (
+            adaptive_config.enabled
+            and epoch % adaptive_config.period == 0
+            and epoch < config.epochs
+        ):
+            candidates = sample_uniform_points(
+                config, adaptive_config.num_candidates, device
+            )
+            new_points = select_top_residual_points(
+                model,
+                candidates,
+                config.alpha,
+                adaptive_config.num_add,
+            )
+            if adaptive_points is None:
+                adaptive_points = new_points
+            else:
+                adaptive_points = torch.cat((adaptive_points, new_points), dim=0)[
+                    -adaptive_config.max_points :
+                ]
+            logger.info(
+                "RAR retained %d adaptive points after epoch %d",
+                adaptive_points.shape[0],
+                epoch,
+            )
 
         if loss_dict["loss_total"] < best_loss:
             best_loss = loss_dict["loss_total"]

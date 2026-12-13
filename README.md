@@ -63,8 +63,9 @@ $$\mathcal{L}_{\text{total}} = w_{\text{pde}} \mathcal{L}_{\text{pde}} + w_{\tex
 - **Collocation Points**: Dynamically resampled every epoch ($N_{\text{pde}} = 5000$, $N_{\text{ic}} = 1000$, $N_{\text{bc}} = 1000$).
 - **Optimizer**: Adam ($\beta_1 = 0.9, \beta_2 = 0.999$, initial learning rate $\eta = 1 \times 10^{-3}$).
 - **Scheduler**: Configurable (`none` | `cosine` | `step` | `exponential`; default `none` in `configs/default.yaml`).
-- **Optional Extensions (OFF by default)**: Random Fourier Features (`fourier_features_enabled: false`) and gradient-norm adaptive loss balancing (`adaptive_loss_enabled: false`).
-- **Device**: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz, CPU only (no GPU).
+- **Optional Extensions (OFF by default)**: Random Fourier Features (`fourier_features_enabled: false`), gradient-norm adaptive loss balancing (`adaptive_loss_enabled: false`), and residual-adaptive collocation sampling (`sampling.adaptive.enabled: false`).
+- **Adaptive Sampling**: When enabled, RAR scores a uniform candidate pool by absolute PDE residual every configured `period`, adds the highest-residual `num_add` points, and retains at most `max_points` adaptive points. See `configs/experiments/rar.yaml`.
+- **Device**: `device: auto` selects CUDA when available and otherwise uses CPU; set `device: cpu` to force CPU execution.
 
 ---
 
@@ -79,18 +80,25 @@ pinn-heat-equation-2d/
 ├── .gitignore             # Virtual environments and build exclusions
 ├── LICENSE                # MIT License
 ├── configs/
-│   └── default.yaml       # Default YAML hyperparameters
+│   ├── default.yaml       # Default YAML hyperparameters; adaptive sampling disabled
+│   └── experiments/
+│       └── rar.yaml       # Residual-adaptive collocation experiment
+├── scripts/
+│   └── run_experiments.py # Resumable ablation runner with per-run logs
 ├── src/
 │   ├── config.py          # Centralized configuration dataclass
 │   ├── model.py           # 4-layer MLP PINN architecture
 │   ├── physics_loss.py    # Autograd PDE residual, IC, and BC loss modules
+│   ├── sampling.py        # Uniform candidate pool and residual-adaptive selection
 │   ├── train.py           # Training loop with dynamic resampling and logging
 │   ├── evaluate.py        # Grid evaluation and relative L2 error benchmarking
 │   └── visualize.py       # 3-panel heat evolution animated GIF generator
 ├── tests/
 │   ├── test_physics_loss.py     # Unit tests verifying exact analytical zero-residual
 │   ├── test_model_and_metrics.py # Model shape, seed, and metrics tests
-│   └── test_config.py           # YAML config loader and CLI override tests
+│   ├── test_config.py           # YAML config loader and CLI override tests
+│   ├── test_sampling.py         # RAR domain bounds, ranking, cap, and disabled path
+│   └── test_experiment_runner.py # Resume and failure-continuation tests
 └── results/
     ├── pinn.pt            # Checkpoint with trained model weights and metadata
     ├── loss_curve.png     # Multi-term loss convergence curve

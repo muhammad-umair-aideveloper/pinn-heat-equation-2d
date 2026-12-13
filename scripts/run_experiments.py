@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import List
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-METHODS = ["baseline", "fourier", "adaptive", "fourier_adaptive"]
+METHODS = ["baseline", "fourier", "adaptive", "fourier_adaptive", "rar"]
 
 
 def run_all_experiments(

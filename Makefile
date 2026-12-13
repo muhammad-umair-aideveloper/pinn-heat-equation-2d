@@ -4,7 +4,7 @@ CONFIG ?= configs/default.yaml
 RUN ?= results
 FULL_EPOCHS ?= 500
 FULL_SEEDS ?= 0
-METHODS ?= baseline fourier adaptive fourier_adaptive
+METHODS ?= baseline fourier adaptive fourier_adaptive rar
 
 .PHONY: install test lint format train evaluate visualize ablate ablate-quick ablate-full
 

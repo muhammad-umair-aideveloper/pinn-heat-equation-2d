@@ -1,0 +1,9 @@
+# Residual-based adaptive collocation experiment
+scheduler: cosine
+sampling:
+  adaptive:
+    enabled: true
+    period: 100
+    num_candidates: 2000
+    num_add: 100
+    max_points: 1000

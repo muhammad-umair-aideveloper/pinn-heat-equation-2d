@@ -29,7 +29,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig, load_config, save_config
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
-from src.utils import get_logger, set_global_seed
+from src.utils import get_logger, resolve_device, set_global_seed
 from src.visualize import plot_loss_curve
 
 logger = get_logger("pinn.train")
@@ -63,10 +63,11 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
         Dictionary containing recorded loss history per logged interval.
     """
     # 1. Reproducibility
-    if config.device == "cpu":
+    device = resolve_device(config.device)
+    config.device = str(device)
+    if device.type == "cpu":
         torch.set_num_threads(os.cpu_count() or 4)
     set_global_seed(config.seed)
-    device = torch.device(config.device)
     logger.info("Starting training on device: %s with random seed: %d", device, config.seed)
     logger.info(
         "Hyperparameters: %d epochs, lr=%s, alpha=%s, n_collocation_pde=%d",
@@ -204,6 +205,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
                 },
                 "training_time_seconds": total_training_time,
                 "num_parameters": sum(p.numel() for p in model.parameters()),
+                "device": str(device),
                 "epochs": config.epochs,
                 "seed": config.seed,
             },

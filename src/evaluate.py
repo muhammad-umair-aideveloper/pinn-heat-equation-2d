@@ -26,7 +26,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig, load_config
 from src.metrics import compute_error_summary
 from src.model import HeatPINN
-from src.utils import get_logger, load_checkpoint
+from src.utils import get_logger, load_checkpoint, resolve_device
 from src.visualize import exact_solution_np
 
 logger = get_logger("pinn.evaluate")
@@ -159,7 +159,7 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
     if config is None:
         config = PINNConfig()
 
-    device = torch.device(config.device)
+    device = resolve_device(config.device)
     checkpoint = load_checkpoint(config.model_path, device)
     model = HeatPINN(
         input_dim=config.input_dim,

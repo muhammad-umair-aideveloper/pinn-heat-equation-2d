@@ -41,6 +41,23 @@ def set_global_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def resolve_device(preference: str) -> torch.device:
+    """Resolve an automatic or explicit PyTorch device preference.
+
+    Args:
+        preference: A device name such as ``cpu``, ``cuda``, or ``auto``.
+
+    Returns:
+        The available PyTorch device selected for execution.
+    """
+    if preference.lower() == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device(preference)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is not available")
+    return device
+
+
 def load_checkpoint(checkpoint_path: Path, device: torch.device) -> Dict[str, Any]:
     """Load a saved PINN checkpoint dictionary from disk.
 

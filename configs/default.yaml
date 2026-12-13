@@ -24,7 +24,7 @@ learning_rate: 0.001
 scheduler: none
 log_frequency: 100
 seed: 42
-device: cpu
+device: auto
 
 weight_pde: 1.0
 weight_ic: 20.0

@@ -44,7 +44,7 @@ class PINNConfig:
     scheduler: str = "none"  # none | cosine | step | exponential
     log_frequency: int = 100
     seed: int = 42
-    device: str = "cpu"
+    device: str = "auto"
 
     # Loss term weights (weighted sum in total loss)
     weight_pde: float = 1.0

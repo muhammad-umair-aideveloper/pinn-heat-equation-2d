@@ -14,12 +14,17 @@ def run_all_experiments(
     seeds: List[int],
     epochs: int | None = None,
     output_root: Path = Path("results/ablations"),
+    methods: List[str] | None = None,
 ) -> None:
     """Run train.py and evaluate.py for each method and seed, logging to files."""
     python_exe = sys.executable
     output_root.mkdir(parents=True, exist_ok=True)
+    selected_methods = METHODS if methods is None else methods
+    unknown_methods = set(selected_methods) - set(METHODS)
+    if unknown_methods:
+        raise ValueError(f"Unknown experiment methods: {', '.join(sorted(unknown_methods))}")
 
-    for method in METHODS:
+    for method in selected_methods:
         cfg_path = Path("configs/experiments") / f"{method}.yaml"
         for seed in seeds:
             run_dir = output_root / f"{method}_seed{seed}"
@@ -72,5 +77,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output-root", type=Path, default=Path("results/ablations"), help="Output root dir"
     )
+    parser.add_argument(
+        "--only", nargs="+", choices=METHODS, default=None, help="Methods to run"
+    )
     args = parser.parse_args()
-    run_all_experiments(seeds=args.seeds, epochs=args.epochs, output_root=args.output_root)
+    run_all_experiments(
+        seeds=args.seeds,
+        epochs=args.epochs,
+        output_root=args.output_root,
+        methods=args.only,
+    )

@@ -1,0 +1,54 @@
+"""Tests for safe, resumable ablation experiment execution."""
+
+import subprocess
+from pathlib import Path
+from typing import List
+
+import pytest
+
+from scripts import run_experiments
+
+
+def test_runner_skips_metrics_and_continues_after_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Verify completed runs are skipped and later runs survive a failed subprocess."""
+    output_root = tmp_path / "ablations"
+    completed_dir = output_root / "baseline_seed1"
+    completed_dir.mkdir(parents=True)
+    (completed_dir / "metrics.json").write_text("{}", encoding="utf-8")
+    calls: List[List[str]] = []
+
+    def fake_run(command: List[str], **kwargs: object) -> None:
+        calls.append(command)
+        if "baseline.yaml" in command[-1]:
+            raise subprocess.CalledProcessError(returncode=1, cmd=command)
+        if "src/evaluate.py" in command:
+            run_dir = Path(command[command.index("--run-dir") + 1])
+            (run_dir / "metrics.json").write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(run_experiments.subprocess, "run", fake_run)
+
+    run_experiments.run_all_experiments(
+        seeds=[1, 2],
+        output_root=output_root,
+        methods=["baseline", "fourier"],
+    )
+
+    assert len(calls) == 5
+    assert sum("src/evaluate.py" in command for command in calls) == 2
+    assert (tmp_path / "progress.txt").read_text(encoding="utf-8").splitlines() == [
+        "SKIP baseline seed=1: metrics.json exists",
+        "FAIL baseline seed=2: exit=1; see "
+        f"{output_root / 'baseline_seed2' / 'run.log'}",
+        f"DONE fourier seed=1: {output_root / 'fourier_seed1'}",
+        f"DONE fourier seed=2: {output_root / 'fourier_seed2'}",
+    ]
+
+
+def test_runner_rejects_unknown_methods(tmp_path: Path) -> None:
+    """Verify invalid method names fail before any experiment starts."""
+    with pytest.raises(ValueError, match="Unknown experiment methods"):
+        run_experiments.run_all_experiments(
+            seeds=[0], output_root=tmp_path / "ablations", methods=["unknown"]
+        )

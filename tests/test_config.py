@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from src.config import PINNConfig, load_config, save_config
 from src.train import build_config_from_args, parse_args
 
@@ -53,3 +55,28 @@ def test_cli_overrides_and_run_dir(monkeypatch, tmp_path: Path) -> None:
     assert "test_run" in str(cfg.results_dir)
     if cfg.results_dir.exists() and "test_run" in str(cfg.results_dir):
         cfg.results_dir.rmdir()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("alpha", 0.0),
+        ("epochs", 0),
+        ("learning_rate", -1e-3),
+        ("n_collocation_bc", 15),
+        ("weight_pde", -1.0),
+        ("eval_grid_size", 0),
+    ],
+)
+def test_invalid_config_values_raise(field: str, value: object) -> None:
+    """Verify unsafe configuration values are rejected."""
+    with pytest.raises(ValueError):
+        PINNConfig(**{field: value})
+
+
+def test_loaded_invalid_config_is_rejected(tmp_path: Path) -> None:
+    """Verify invalid YAML values fail while loading configuration."""
+    config_path = tmp_path / "invalid.yaml"
+    config_path.write_text("epochs: -1\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_config(config_path)

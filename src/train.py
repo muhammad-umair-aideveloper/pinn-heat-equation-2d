@@ -262,6 +262,7 @@ def build_config_from_args(args: argparse.Namespace) -> PINNConfig:
         cfg.log_frequency = args.log_freq
     if args.seed is not None:
         cfg.seed = args.seed
+    cfg.validate()
     return resolve_run_dir(cfg, args.run_name)
 
 

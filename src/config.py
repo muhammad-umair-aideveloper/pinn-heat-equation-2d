@@ -69,6 +69,41 @@ class PINNConfig:
     metrics_path: Path = Path("results/metrics.md")
     gif_path: Path = Path("results/heat_evolution.gif")
 
+    def __post_init__(self) -> None:
+        """Validate configuration values that are unsafe or ambiguous."""
+        self.validate()
+
+    def validate(self) -> None:
+        """Raise ValueError when a configuration field cannot be used safely.
+
+        Raises:
+            ValueError: If physics, architecture, sampling, or training values are invalid.
+        """
+        if self.alpha <= 0.0:
+            raise ValueError("alpha must be positive")
+        if self.x_min >= self.x_max or self.y_min >= self.y_max or self.t_min >= self.t_max:
+            raise ValueError("domain minimum bounds must be smaller than maximum bounds")
+        if self.hidden_dim <= 0 or self.num_hidden_layers <= 0:
+            raise ValueError("hidden_dim and num_hidden_layers must be positive")
+        if self.input_dim != 3 or self.output_dim != 1:
+            raise ValueError("PINN input_dim must be 3 and output_dim must be 1")
+        if self.n_collocation_pde <= 0 or self.n_collocation_ic <= 0:
+            raise ValueError("PDE and initial-condition sample counts must be positive")
+        if self.n_collocation_bc <= 0 or self.n_collocation_bc % 4 != 0:
+            raise ValueError("n_collocation_bc must be positive and divisible by 4")
+        if self.epochs <= 0 or self.log_frequency <= 0:
+            raise ValueError("epochs and log_frequency must be positive")
+        if self.learning_rate <= 0.0:
+            raise ValueError("learning_rate must be positive")
+        if self.weight_pde < 0.0 or self.weight_ic < 0.0 or self.weight_bc < 0.0:
+            raise ValueError("loss weights must be non-negative")
+        if self.eval_grid_size <= 0:
+            raise ValueError("eval_grid_size must be positive")
+        if any(time < self.t_min or time > self.t_max for time in self.eval_times):
+            raise ValueError("eval_times must lie within the temporal domain")
+        if self.scheduler.lower() not in {"none", "cosine", "step", "exponential"}:
+            raise ValueError("scheduler must be none, cosine, step, or exponential")
+
 
 def load_config(config_path: Optional[Path] = None) -> PINNConfig:
     """Load PINNConfig from a YAML file, falling back to defaults.

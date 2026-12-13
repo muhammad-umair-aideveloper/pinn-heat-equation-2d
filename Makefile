@@ -2,8 +2,11 @@ PYTHON ?= .venv/Scripts/python.exe
 PIP ?= .venv/Scripts/pip.exe
 CONFIG ?= configs/default.yaml
 RUN ?= results
+FULL_EPOCHS ?= 500
+FULL_SEEDS ?= 0
+METHODS ?= baseline fourier adaptive fourier_adaptive
 
-.PHONY: install test lint format train evaluate visualize ablate
+.PHONY: install test lint format train evaluate visualize ablate ablate-quick ablate-full
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -28,5 +31,13 @@ visualize:
 
 ablate:
 	$(PYTHON) scripts/run_experiments.py
+	$(PYTHON) scripts/aggregate_results.py
+	$(PYTHON) scripts/plot_comparison.py
+
+ablate-quick:
+	$(PYTHON) scripts/run_experiments.py --epochs 100 --seeds 0 --only baseline
+
+ablate-full:
+	$(PYTHON) scripts/run_experiments.py --epochs $(FULL_EPOCHS) --seeds $(FULL_SEEDS) --only $(METHODS)
 	$(PYTHON) scripts/aggregate_results.py
 	$(PYTHON) scripts/plot_comparison.py

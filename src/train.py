@@ -29,7 +29,11 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig, load_config, save_config
 from src.model import HeatPINN
 from src.physics_loss import compute_total_loss, sample_collocation_points
-from src.sampling import sample_uniform_points, select_top_residual_points
+from src.sampling import (
+    merge_adaptive_points,
+    sample_uniform_points,
+    select_top_residual_points,
+)
 from src.utils import get_logger, resolve_device, set_global_seed
 from src.visualize import plot_loss_curve
 
@@ -115,10 +119,12 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
 
         # Resample collocation points fresh every epoch
         x_pde, y_pde, t_pde, ic_pts, bc_pts = sample_collocation_points(config, device)
-        if adaptive_config.enabled and adaptive_points is not None:
+        if adaptive_config.enabled:
             xyt_pde = torch.cat((x_pde, y_pde, t_pde), dim=1)
-            xyt_pde = torch.cat(
-                (xyt_pde, adaptive_points[-adaptive_config.max_points :]), dim=0
+            xyt_pde = merge_adaptive_points(
+                xyt_pde,
+                adaptive_points,
+                adaptive_config.max_points,
             )
             x_pde = xyt_pde[:, 0:1].detach().requires_grad_(True)
             y_pde = xyt_pde[:, 1:2].detach().requires_grad_(True)

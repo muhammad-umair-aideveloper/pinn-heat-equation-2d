@@ -77,6 +77,7 @@ def merge_adaptive_points(
     uniform_points: torch.Tensor,
     adaptive_points: torch.Tensor | None,
     max_points: int,
+    enabled: bool = True,
 ) -> torch.Tensor:
     """Append recent adaptive points to uniform collocation points within a cap.
 
@@ -84,11 +85,17 @@ def merge_adaptive_points(
         uniform_points: Current uniform points with shape ``(N, 3)``.
         adaptive_points: Previously selected points, or ``None``.
         max_points: Maximum number of adaptive points retained.
+        enabled: Whether adaptive points should be appended.
 
     Returns:
         Uniform points followed by up to ``max_points`` adaptive points.
     """
-    if adaptive_points is None or adaptive_points.numel() == 0 or max_points <= 0:
+    if (
+        not enabled
+        or adaptive_points is None
+        or adaptive_points.numel() == 0
+        or max_points <= 0
+    ):
         return uniform_points
     retained = adaptive_points[-max_points:]
     return torch.cat((uniform_points, retained), dim=0)

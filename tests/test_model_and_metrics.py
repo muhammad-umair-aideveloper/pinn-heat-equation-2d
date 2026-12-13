@@ -9,7 +9,7 @@ from src.metrics import (
     compute_relative_l2_error,
 )
 from src.model import HeatPINN
-from src.utils import set_global_seed
+from src.utils import resolve_device, set_global_seed
 
 
 def test_model_output_shape_and_reproducibility() -> None:
@@ -37,3 +37,17 @@ def test_error_metrics_exact_and_perturbed() -> None:
     assert summary["max_abs_error"] > 0.099
     assert summary["rel_l2_error"] > 0.0
     assert abs(summary["rel_l2_error_pct"] - summary["rel_l2_error"] * 100.0) < 1e-9
+
+
+def test_automatic_device_uses_cuda_when_available(monkeypatch) -> None:
+    """Verify automatic device resolution prefers CUDA only when available."""
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert resolve_device("auto") == torch.device("cuda")
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert resolve_device("auto") == torch.device("cpu")
+
+
+def test_explicit_cpu_device_is_preserved() -> None:
+    """Verify an explicit CPU preference is not changed by auto-selection."""
+    assert resolve_device("cpu") == torch.device("cpu")

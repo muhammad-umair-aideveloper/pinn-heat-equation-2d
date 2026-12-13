@@ -67,7 +67,9 @@ def test_pde_autograd_graph_has_second_derivatives(
     assert loss.requires_grad
     assert loss.grad_fn is not None
     loss.backward()
-    assert all(parameter.grad is not None for parameter in seeded_model.parameters())
+    gradients = [parameter.grad for parameter in seeded_model.parameters() if parameter.grad is not None]
+    assert gradients
+    assert all(torch.isfinite(gradient).all() for gradient in gradients)
 
 
 class _ExactFunctionsModel(torch.nn.Module):

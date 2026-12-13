@@ -137,7 +137,7 @@ python src/visualize.py --run-dir results
 
 ---
 
-## 6. Experimental Results
+## 6. Results
 
 > [!NOTE]
 > All metrics reported below are genuine empirical measurements recorded directly in `results/metrics.md` from the committed checkpoint (`results/pinn.pt`). No metrics are fabricated or estimated.
@@ -156,6 +156,23 @@ $$\text{Relative } L_2 \text{ Error} = \frac{\|T_{\text{pred}} - T_{\text{exact}
 - **Mean Relative $L_2$ Error across all snapshots**: **0.8612%**
 - **Hardware**: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz, CPU only (no GPU)
 - **Training Wall-Clock Time**: 1215.65 s (5000 epochs)
+
+### Ablation Results
+
+| Method | Completed seeds | Mean relative $L_2$ error (%) |
+|:---|---:|---:|
+| Baseline | 2 | 7.3961 |
+| Fourier features | 2 | 2.3207 |
+| Adaptive loss | 1 | 9.3168 |
+
+![Ablation comparison](docs/figures/ablation_bar_chart.png)
+
+> These results are partial: Fourier-plus-adaptive and RAR have no completed
+> metrics. The adaptive-loss flag is not currently used by the training loop,
+> so that row is not a valid test of adaptive weighting.
+
+See the [full ablation report](docs/ABLATIONS.md) for setup, training costs,
+per-seed caveats, and the complete figures.
 
 ---
 

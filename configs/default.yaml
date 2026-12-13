@@ -19,6 +19,14 @@ n_collocation_pde: 5000
 n_collocation_ic: 1000
 n_collocation_bc: 1000
 
+sampling:
+  adaptive:
+    enabled: false
+    period: 100
+    num_candidates: 2000
+    num_add: 100
+    max_points: 1000
+
 epochs: 5000
 learning_rate: 0.001
 scheduler: none

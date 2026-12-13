@@ -12,6 +12,33 @@ import yaml
 
 
 @dataclass
+class AdaptiveSamplingConfig:
+    """Controls periodic residual-based adaptive collocation sampling."""
+
+    enabled: bool = False
+    period: int = 100
+    num_candidates: int = 2000
+    num_add: int = 100
+    max_points: int = 1000
+
+    def validate(self) -> None:
+        """Validate adaptive sampling cadence, pool size, and retained point limits."""
+        if self.period <= 0 or self.num_candidates <= 0 or self.num_add <= 0:
+            raise ValueError("adaptive sampling period and point counts must be positive")
+        if self.num_add > self.num_candidates:
+            raise ValueError("num_add cannot exceed num_candidates")
+        if self.max_points <= 0:
+            raise ValueError("adaptive sampling max_points must be positive")
+
+
+@dataclass
+class SamplingConfig:
+    """Groups collocation sampling strategies under one config section."""
+
+    adaptive: AdaptiveSamplingConfig = field(default_factory=AdaptiveSamplingConfig)
+
+
+@dataclass
 class PINNConfig:
     """Hyperparameters and configuration settings for PINN training and evaluation."""
 
@@ -37,6 +64,7 @@ class PINNConfig:
     n_collocation_pde: int = 5000  # Resampled interior points
     n_collocation_ic: int = 1000  # Initial condition points at t=0
     n_collocation_bc: int = 1000  # Boundary points across all 4 edges
+    sampling: SamplingConfig = field(default_factory=SamplingConfig)
 
     # Training parameters
     epochs: int = 5000
@@ -103,6 +131,11 @@ class PINNConfig:
             raise ValueError("eval_times must lie within the temporal domain")
         if self.scheduler.lower() not in {"none", "cosine", "step", "exponential"}:
             raise ValueError("scheduler must be none, cosine, step, or exponential")
+        if not isinstance(self.sampling, SamplingConfig):
+            raise ValueError("sampling must be a SamplingConfig instance")
+        if not isinstance(self.sampling.adaptive, AdaptiveSamplingConfig):
+            raise ValueError("sampling.adaptive must be an AdaptiveSamplingConfig instance")
+        self.sampling.adaptive.validate()
 
 
 def load_config(config_path: Optional[Path] = None) -> PINNConfig:
@@ -118,6 +151,16 @@ def load_config(config_path: Optional[Path] = None) -> PINNConfig:
         return PINNConfig()
     with open(config_path, "r", encoding="utf-8") as f:
         data: Dict[str, Any] = yaml.safe_load(f) or {}
+    if "sampling" in data:
+        sampling_data = data["sampling"]
+        if not isinstance(sampling_data, dict):
+            raise ValueError("sampling configuration must be a mapping")
+        adaptive_data = sampling_data.get("adaptive", {})
+        if not isinstance(adaptive_data, dict):
+            raise ValueError("sampling.adaptive configuration must be a mapping")
+        data["sampling"] = SamplingConfig(
+            adaptive=AdaptiveSamplingConfig(**adaptive_data)
+        )
     path_fields = {"results_dir", "model_path", "loss_curve_path", "metrics_path", "gif_path"}
     for key in path_fields:
         if key in data and data[key] is not None:

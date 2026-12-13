@@ -16,6 +16,7 @@ def test_load_default_yaml() -> None:
     assert cfg.hidden_dim == 64
     assert cfg.num_hidden_layers == 4
     assert cfg.seed == 42
+    assert cfg.sampling.adaptive.enabled is False
 
 
 def test_save_and_reload_config(tmp_path: Path) -> None:
@@ -79,4 +80,47 @@ def test_loaded_invalid_config_is_rejected(tmp_path: Path) -> None:
     config_path = tmp_path / "invalid.yaml"
     config_path.write_text("epochs: -1\n", encoding="utf-8")
     with pytest.raises(ValueError):
+        load_config(config_path)
+
+
+def test_nested_adaptive_sampling_config_round_trip(tmp_path: Path) -> None:
+    """Verify nested adaptive sampling settings survive YAML serialization."""
+    config_path = tmp_path / "adaptive.yaml"
+    config_path.write_text(
+        "sampling:\n"
+        "  adaptive:\n"
+        "    enabled: true\n"
+        "    period: 5\n"
+        "    num_candidates: 20\n"
+        "    num_add: 3\n"
+        "    max_points: 9\n",
+        encoding="utf-8",
+    )
+    config = load_config(config_path)
+    assert config.sampling.adaptive.enabled
+    assert config.sampling.adaptive.period == 5
+    assert config.sampling.adaptive.num_candidates == 20
+    assert config.sampling.adaptive.num_add == 3
+    assert config.sampling.adaptive.max_points == 9
+
+    save_config(config, tmp_path / "saved.yaml")
+    assert load_config(tmp_path / "saved.yaml").sampling == config.sampling
+
+
+@pytest.mark.parametrize(
+    "sampling_yaml",
+    [
+        "sampling: []\n",
+        "sampling:\n  adaptive: []\n",
+        "sampling:\n  adaptive:\n    period: 0\n",
+        "sampling:\n  adaptive:\n    num_candidates: 2\n    num_add: 3\n",
+    ],
+)
+def test_invalid_adaptive_sampling_config_is_rejected(
+    tmp_path: Path, sampling_yaml: str
+) -> None:
+    """Verify malformed or unsafe adaptive sampling settings are rejected."""
+    config_path = tmp_path / "invalid_sampling.yaml"
+    config_path.write_text(sampling_yaml, encoding="utf-8")
+    with pytest.raises((TypeError, ValueError)):
         load_config(config_path)

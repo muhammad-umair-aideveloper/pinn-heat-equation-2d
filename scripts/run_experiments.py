@@ -23,11 +23,18 @@ def run_all_experiments(
     unknown_methods = set(selected_methods) - set(METHODS)
     if unknown_methods:
         raise ValueError(f"Unknown experiment methods: {', '.join(sorted(unknown_methods))}")
+    progress_path = output_root.parent / "progress.txt"
 
     for method in selected_methods:
         cfg_path = Path("configs/experiments") / f"{method}.yaml"
         for seed in seeds:
             run_dir = output_root / f"{method}_seed{seed}"
+            metrics_path = run_dir / "metrics.json"
+            if metrics_path.exists():
+                _append_progress(progress_path, f"SKIP {method} seed={seed}: metrics.json exists")
+                print(f"Skipped: {method} (seed={seed}) -> existing metrics")
+                continue
+
             run_dir.mkdir(parents=True, exist_ok=True)
             log_path = run_dir / "run.log"
 
@@ -42,32 +49,48 @@ def run_all_experiments(
             if epochs is not None:
                 cmd.extend(["--epochs", str(epochs)])
 
-            # Run training with output redirected to run.log
-            with open(log_path, "w", encoding="utf-8") as log_file:
-                env_cmd = [
-                    python_exe,
-                    "-c",
-                    (
-                        "from pathlib import Path; import sys; "
-                        "from src.train import build_config_from_args, parse_args, train_pinn; "
-                        f"sys.argv = {cmd[1:]!r}; "
-                        "cfg = build_config_from_args(parse_args()); "
-                        f"rd = Path({str(run_dir)!r}); "
-                        "cfg.results_dir = rd; cfg.model_path = rd/'pinn.pt'; "
-                        "cfg.loss_curve_path = rd/'loss_curve.png'; "
-                        "cfg.metrics_path = rd/'metrics.md'; "
-                        "cfg.gif_path = rd/'heat_evolution.gif'; "
-                        "train_pinn(cfg)"
-                    ),
-                ]
-                subprocess.run(env_cmd, stdout=log_file, stderr=subprocess.STDOUT, check=True)
-
-            # Run evaluation on the run_dir
+            env_cmd = [
+                python_exe,
+                "-c",
+                (
+                    "from pathlib import Path; import sys; "
+                    "from src.train import build_config_from_args, parse_args, train_pinn; "
+                    f"sys.argv = {cmd[1:]!r}; "
+                    "cfg = build_config_from_args(parse_args()); "
+                    f"rd = Path({str(run_dir)!r}); "
+                    "cfg.results_dir = rd; cfg.model_path = rd/'pinn.pt'; "
+                    "cfg.loss_curve_path = rd/'loss_curve.png'; "
+                    "cfg.metrics_path = rd/'metrics.md'; "
+                    "cfg.gif_path = rd/'heat_evolution.gif'; "
+                    "train_pinn(cfg)"
+                ),
+            ]
             eval_cmd = [python_exe, "src/evaluate.py", "--run-dir", str(run_dir)]
-            with open(log_path, "a", encoding="utf-8") as log_file:
-                subprocess.run(eval_cmd, stdout=log_file, stderr=subprocess.STDOUT, check=True)
+            try:
+                with open(log_path, "w", encoding="utf-8") as log_file:
+                    subprocess.run(
+                        env_cmd, stdout=log_file, stderr=subprocess.STDOUT, check=True
+                    )
+                    subprocess.run(
+                        eval_cmd, stdout=log_file, stderr=subprocess.STDOUT, check=True
+                    )
+            except subprocess.CalledProcessError as error:
+                _append_progress(
+                    progress_path,
+                    f"FAIL {method} seed={seed}: exit={error.returncode}; see {log_path}",
+                )
+                print(f"Failed: {method} (seed={seed}); see {log_path}")
+                continue
 
+            _append_progress(progress_path, f"DONE {method} seed={seed}: {run_dir}")
             print(f"Completed: {method} (seed={seed}) -> {run_dir}")
+
+
+def _append_progress(path: Path, message: str) -> None:
+    """Append one run status message to the progress log."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as progress_file:
+        progress_file.write(f"{message}\n")
 
 
 if __name__ == "__main__":

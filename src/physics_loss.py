@@ -117,6 +117,29 @@ def compute_pde_residual_loss(
     Returns:
         Scalar MSE loss of PDE residual.
     """
+    residual = compute_pde_residual(model, x, y, t, alpha)
+    return torch.mean(residual**2)
+
+
+def compute_pde_residual(
+    model: nn.Module,
+    x: torch.Tensor,
+    y: torch.Tensor,
+    t: torch.Tensor,
+    alpha: float,
+) -> torch.Tensor:
+    """Compute pointwise heat-equation residuals with differentiable derivatives.
+
+    Args:
+        model: PINN network predicting temperature from coordinates.
+        x: Spatial x coordinates with ``requires_grad=True``.
+        y: Spatial y coordinates with ``requires_grad=True``.
+        t: Time coordinates with ``requires_grad=True``.
+        alpha: Thermal diffusivity coefficient.
+
+    Returns:
+        One signed PDE residual per input point.
+    """
     xyt = torch.cat([x, y, t], dim=1)
     T = model(xyt)
 
@@ -131,7 +154,7 @@ def compute_pde_residual_loss(
     # Heat equation residual: R = dT/dt - alpha * (d2T/dx2 + d2T/dy2)
     residual = T_t - alpha * (T_xx + T_yy)
 
-    return torch.mean(residual**2)
+    return residual
 
 
 def compute_ic_loss(

@@ -59,7 +59,11 @@ pinn-heat-equation-2d/
     ├── pinn.pt            # Trained model weights
     ├── loss_curve.png     # Loss of each term vs epoch
     ├── metrics.md         # Relative L2 error table (real numbers only)
-    └── heat_evolution.gif # PINN vs exact vs error map
+    ├── heat_evolution.gif # PINN vs exact vs error map
+    ├── comparison.json    # PINN/FDM/exact per-time errors and runtimes
+    ├── comparison.png     # PINN, FDM, exact, and absolute-error fields
+    ├── error_vs_time.png  # Relative L2 error for PINN and FDM
+    └── pinn_vs_exact.gif  # Compact PINN-versus-exact animation
 ```
 
 ## What each file does

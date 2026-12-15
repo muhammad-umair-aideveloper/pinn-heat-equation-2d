@@ -4,7 +4,6 @@ import argparse
 import csv
 import sys
 from pathlib import Path
-from typing import Dict, List
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -115,7 +114,14 @@ def plot_method_heatmaps(
             ]
         ):
             ax = axes[row_idx, col_idx]
-            im = ax.imshow(data, extent=[0, 1, 0, 1], origin="lower", cmap=cmap, vmin=0.0, vmax=vmax)
+            im = ax.imshow(
+                data,
+                extent=[0, 1, 0, 1],
+                origin="lower",
+                cmap=cmap,
+                vmin=0.0,
+                vmax=vmax,
+            )
             ax.set_title(title, fontsize=10)
             fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 

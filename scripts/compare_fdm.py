@@ -140,6 +140,26 @@ def save_comparison_plot(
     plt.close(figure)
 
 
+def save_error_vs_time_plot(
+    times: np.ndarray,
+    pinn_relative_errors: np.ndarray,
+    fdm_relative_errors: np.ndarray,
+    save_path: Path,
+) -> None:
+    """Plot relative L2 error at every explicit FDM time step."""
+    figure, axis = plt.subplots(figsize=(7, 4.5), constrained_layout=True)
+    axis.plot(times, pinn_relative_errors * 100.0, label="PINN", linewidth=1.8)
+    axis.plot(times, fdm_relative_errors * 100.0, label="FDM", linewidth=1.8)
+    axis.set_xlabel("Time")
+    axis.set_ylabel("Relative L2 error (%)")
+    axis.set_title("PINN and FDM Error Versus Time")
+    axis.grid(True, linestyle="--", alpha=0.5)
+    axis.legend()
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(save_path, dpi=140)
+    plt.close(figure)
+
+
 def compare_run(run_dir: Path, grid_size: int | None = None) -> dict[str, Any]:
     """Compare PINN and FDM predictions against the exact solution."""
     config_path = run_dir / "config.yaml"
@@ -192,6 +212,12 @@ def compare_run(run_dir: Path, grid_size: int | None = None) -> dict[str, Any]:
         fdm_fields[-1],
         exact_fields[-1],
         run_dir / "comparison.png",
+    )
+    save_error_vs_time_plot(
+        times,
+        np.asarray([row["pinn"]["rel_l2_error"] for row in results]),
+        np.asarray([row["fdm"]["rel_l2_error"] for row in results]),
+        run_dir / "error_vs_time.png",
     )
     return summary
 

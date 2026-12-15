@@ -2,6 +2,8 @@
 
 A PyTorch scientific machine learning implementation solving the transient 2D heat conduction equation without external training data by embedding governing differential equations directly into the loss function.
 
+[![CI](https://github.com/muhammad-umair-aideveloper/pinn-heat-equation-2d/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammad-umair-aideveloper/pinn-heat-equation-2d/actions/workflows/ci.yml)
+
 ![2D Heat Evolution Animation](results/heat_evolution.gif)
 
 ---
@@ -174,9 +176,37 @@ $$\text{Relative } L_2 \text{ Error} = \frac{\|T_{\text{pred}} - T_{\text{exact}
 See the [full ablation report](docs/ABLATIONS.md) for setup, training costs,
 per-seed caveats, and the complete figures.
 
+### PINN vs FDM
+
+The explicit FTCS finite-difference solver uses the configured diffusivity,
+domain, initial field, and zero Dirichlet boundaries. Run the comparison to
+write per-time-step relative L2 and maximum absolute errors, solver runtimes,
+and field/error plots into the selected run directory.
+
+| Solver | Relative L2 error | Maximum absolute error | Runtime |
+|:---|:---:|:---:|:---:|
+| PINN (best available checkpoint) | TBD | TBD | TBD |
+| FTCS finite differences | TBD | TBD | TBD |
+
+These values remain TBD until `comparison.json` is generated from a selected
+run; no FDM measurements are claimed yet.
+
+## 9. Reproduce
+
+From the repository root in PowerShell, compare the existing `results` run and
+create a compact PINN-versus-exact animation:
+
+```powershell
+python scripts/compare_fdm.py --run-dir results
+python scripts/make_gif.py --run-dir results
+```
+
+Both scripts also accept a versioned run directory, such as
+`results\<timestamp>_<run-name>`.
+
 ---
 
-## 7. Limitations and Future Work
+## 10. Limitations and Future Work
 
 1. **Canonical Benchmark Scope**: This project is evaluated on a single smooth sinusoidal spatial mode on a canonical unit-square $[0, 1]^2$ domain where a closed-form analytical solution is available. Achieving a 0.86% mean relative error validates the PINN formulation and solver implementation, but it does not demonstrate generalization to complex non-convex reactor or magnet component geometries, irregular boundary conditions, or anisotropic multi-layer materials.
 2. **Second-Order Optimization**: While Adam with Cosine Annealing reliably achieves $< 1\%$ error, hybrid training combining Adam with L-BFGS for the final epochs can further improve asymptotic precision.
@@ -185,6 +215,6 @@ per-seed caveats, and the complete figures.
 
 ---
 
-## 8. License
+## 11. License
 
 This project is licensed under the [MIT License](LICENSE).

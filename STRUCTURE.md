@@ -15,6 +15,9 @@ pinn-heat-equation-2d/
 ├── docs/
 │   ├── ROADMAP.md         # 30-day improvement plan
 │   └── BASELINE.md        # Baseline config, seed, runtime, and metrics
+├── .github/
+│   └── workflows/
+│       └── ci.yml         # Python 3.11 lint and fast-test workflow
 ├── configs/
 │   ├── default.yaml       # Default YAML hyperparameters; adaptive sampling disabled
 │   └── experiments/
@@ -32,6 +35,7 @@ pinn-heat-equation-2d/
 │   ├── fourier_features.py # Optional Random Fourier Features embedding
 │   ├── physics_loss.py    # PDE + initial + boundary losses (autograd)
 │   ├── sampling.py        # Uniform candidates and residual-adaptive point selection
+│   ├── fdm.py             # Stable explicit FTCS reference solver
 │   ├── metrics.py         # Relative L2 and max absolute error metrics
 │   ├── utils.py           # Global seed and logging helpers
 │   ├── train.py           # Training loop, saves model and loss curve
@@ -39,6 +43,8 @@ pinn-heat-equation-2d/
 │   └── visualize.py       # Creates the heat evolution GIF
 ├── tests/
 │   ├── test_physics_loss.py       # PDE/IC/BC zero-residual unit tests
+│   ├── test_fdm.py                # FDM accuracy and stability tests
+│   ├── test_visual_outputs.py     # Compact GIF output test
 │   ├── test_model_and_metrics.py  # Model shape, seed, and metrics tests
 │   ├── test_config.py             # YAML config loader and CLI override tests
 │   ├── test_sampling.py           # RAR domain, residual ranking, and cap tests
@@ -46,7 +52,9 @@ pinn-heat-equation-2d/
 │   ├── test_fourier_features.py   # Fourier feature embedding tests
 │   └── test_adaptive_and_scheduler.py # Adaptive loss and scheduler tests
 ├── scripts/
-│   └── run_experiments.py # Resumable ablation runner with per-run logs
+│   ├── run_experiments.py # Resumable ablation runner with per-run logs
+│   ├── compare_fdm.py     # PINN, finite-difference, and exact comparison
+│   └── make_gif.py        # Compact two-panel PINN-versus-exact animation
 └── results/
     ├── pinn.pt            # Trained model weights
     ├── loss_curve.png     # Loss of each term vs epoch
@@ -62,9 +70,13 @@ pinn-heat-equation-2d/
 | `src/model.py` | MLP with input (x, y, t), 4 hidden layers x 64 units, `tanh` activation, output T. Xavier initialization. |
 | `src/physics_loss.py` | Computes dT/dt, d2T/dx2, d2T/dy2 with `torch.autograd.grad(create_graph=True)`. Returns the PDE residual loss, initial condition loss (T = sin(pi x) sin(pi y) at t=0) and boundary loss (T = 0 on all 4 edges), then the weighted total. |
 | `src/sampling.py` | Samples candidate coordinates uniformly, ranks them by absolute PDE residual, and merges the highest-scoring points subject to a configured cap. |
+| `src/fdm.py` | Solves the configured 2D heat equation with explicit FTCS and rejects requested time steps above its stability limit. |
 | `src/train.py` | Adam optimizer, new random collocation points every epoch, optional residual-adaptive additions when enabled, logs each loss term every 100 epochs, saves `results/pinn.pt` and `results/loss_curve.png`. |
 | `src/evaluate.py` | Compares the PINN with the exact solution `sin(pi x) sin(pi y) exp(-2 pi^2 alpha t)` on a 50x50 grid at t = 0, 0.25, 0.5, 1.0 and writes the relative L2 error to `results/metrics.md`. |
 | `src/visualize.py` | Builds `results/heat_evolution.gif`: 3 panels (PINN, exact, absolute error), shared colorbar, 40 frames, time in the title. |
+| `scripts/compare_fdm.py` | Compares the best available PINN checkpoint, FTCS, and analytical solution; writes `comparison.json`, `comparison.png`, and `error_vs_time.png` to a run directory. |
+| `scripts/make_gif.py` | Writes a compact two-panel PINN-versus-exact GIF, capped at 2 MB. |
+| `.github/workflows/ci.yml` | Runs Ruff and tests not marked `slow` on Python 3.11 with CPU-only PyTorch. |
 
 ## Data flow
 
@@ -77,6 +89,11 @@ config.py ──► train.py ──► model.py + physics_loss.py ──► resu
                                       ▼                                  ▼
                                evaluate.py                        visualize.py
                           results/metrics.md                results/heat_evolution.gif
+                                      │
+                                      ├──► compare_fdm.py + fdm.py
+                                      │    comparison.json / PNGs
+                                      └──► make_gif.py
+                                           pinn_vs_exact.gif
 ```
 
 ## How to run (Windows PowerShell)
@@ -90,6 +107,8 @@ pip install -r requirements.txt
 python src/train.py
 python src/evaluate.py
 python src/visualize.py
+python scripts/compare_fdm.py --run-dir results
+python scripts/make_gif.py --run-dir results
 ```
 
 ## Rules for this structure

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from PIL import Image
 import torch
+from PIL import Image
 
 from scripts.make_gif import generate_comparison_gif
 from src.config import PINNConfig

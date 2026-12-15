@@ -7,7 +7,7 @@ A structured 30-day engineering and scientific computing plan to elevate this 2D
 - **Day 3** [x]: Code Quality & Static Analysis (Fourier features, adaptive loss balancing, LR scheduler options, `history.csv`, `docs/BASELINE.md`).
 - **Day 4** [x]: Core Unit Tests Expansion (`pytest` fixtures, autograd graph integrity tests, boundary/IC edge cases, config validation tests, and resumable ablation execution).
 - **Day 5** [x]: Residual-Based Adaptive Sampling (RAR) (uniform candidate pool, PDE residual ranking, periodic top-k additions, and a capped adaptive set; the originally planned FDM baseline remains future work).
-- **Day 6**: Error Metrics & Diagnostics (L2, L-infinity, pointwise error, energy conservation check, residual distribution stats).
+- **Day 6** [x]: FDM Baseline & Diagnostics (stable FTCS solver, PINN/FDM/exact error and runtime comparison, per-step error plot, compact PINN/exact GIF, and CI).
 - **Day 7**: Loss Balancing I (static vs. dynamic loss weighting, gradient norm balancing).
 - **Day 8**: Loss Balancing II (Self-Adaptive PINN weights / NTK-inspired weighting).
 - **Day 9**: Architecture Improvements I (Random Fourier Features input embedding for high-frequency modes).

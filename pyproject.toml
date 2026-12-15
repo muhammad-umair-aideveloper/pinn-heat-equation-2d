@@ -16,3 +16,6 @@ ignore = ["E402"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-v"
+markers = [
+    "slow: tests that train for more than a few seconds",
+]

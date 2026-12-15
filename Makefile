@@ -6,7 +6,7 @@ FULL_EPOCHS ?= 500
 FULL_SEEDS ?= 0
 METHODS ?= baseline fourier adaptive fourier_adaptive rar
 
-.PHONY: install test lint format train evaluate visualize ablate ablate-quick ablate-full
+.PHONY: install test lint format train evaluate visualize compare ablate ablate-quick ablate-full
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -28,6 +28,9 @@ evaluate:
 
 visualize:
 	$(PYTHON) src/visualize.py --run-dir $(RUN)
+
+compare:
+	$(PYTHON) scripts/compare_fdm.py $(if $(filter results,$(RUN)),,--run-dir $(RUN))
 
 ablate:
 	$(PYTHON) scripts/run_experiments.py

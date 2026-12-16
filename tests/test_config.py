@@ -19,6 +19,15 @@ def test_load_default_yaml() -> None:
     assert cfg.sampling.adaptive.enabled is False
 
 
+def test_all_yaml_configs_load() -> None:
+    """Verify every default and experiment YAML builds a valid configuration."""
+    config_paths = sorted(Path("configs").rglob("*.yaml"))
+    assert config_paths
+
+    for config_path in config_paths:
+        load_config(config_path)
+
+
 def test_save_and_reload_config(tmp_path: Path) -> None:
     """Verify saving and reloading PINNConfig preserves values."""
     cfg = PINNConfig(epochs=123, learning_rate=5e-4, seed=7)

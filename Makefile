@@ -6,7 +6,22 @@ FULL_EPOCHS ?= 500
 FULL_SEEDS ?= 0
 METHODS ?= baseline fourier adaptive fourier_adaptive rar
 
-.PHONY: install test lint format train evaluate visualize compare ablate ablate-quick ablate-full
+.PHONY: help install test lint format train evaluate visualize compare ablate ablate-quick ablate-full
+
+help:
+	@echo Available targets:
+	@echo   help          List all Make targets
+	@echo   install       Install development dependencies
+	@echo   test          Run the test suite
+	@echo   lint          Check Python code with Ruff
+	@echo   format        Format Python code with Ruff
+	@echo   train         Train the PINN
+	@echo   evaluate      Evaluate a run against the exact solution
+	@echo   visualize     Create the heat evolution visualization
+	@echo   compare       Compare PINN and finite-difference solutions
+	@echo   ablate        Run the configured ablation experiments
+	@echo   ablate-quick  Run a short baseline experiment
+	@echo   ablate-full   Run configured full ablation experiments
 
 install:
 	$(PIP) install -r requirements-dev.txt

@@ -26,7 +26,7 @@ the single adaptive-loss run.
 | Fourier features | 2 (0, 1) | 2.3207 | 0.6151 | 0.053616 | 630.50 | 20,801 |
 | Adaptive loss | 1 (0) | 9.3168 | — | 0.145292 | 258.97 | 12,801 |
 
-The full aggregated values are in [summary.csv](./figures/summary.csv).
+The full aggregated values are in [summary.csv](./summary.csv).
 
 ## Figures
 

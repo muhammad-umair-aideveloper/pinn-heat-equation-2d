@@ -41,3 +41,9 @@ results/smoke_test/
 *.ckpt
 *.tmp
 
+# Generated training runs and heavyweight outputs
+results/*/
+results/*.pt
+results/*.gif
+results/*.log
+

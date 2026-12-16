@@ -1,4 +1,0 @@
-11:17:30 | INFO | Starting training on device: cpu with random seed: 1
-11:17:30 | INFO | Hyperparameters: 1000 epochs, lr=0.001, alpha=0.01, n_collocation_pde=5000
-11:17:36 | INFO | [Epoch     1/ 1000] Total: 6.951495 | PDE: 0.203765 | IC: 0.269195 | BC: 0.068192 | lr: 1.00e-03 | Time: 0.3s
-11:18:04 | INFO | [Epoch   100/ 1000] Total: 1.524089 | PDE: 0.086530 | IC: 0.050631 | BC: 0.021247 | lr: 9.76e-04 | Time: 29.2s

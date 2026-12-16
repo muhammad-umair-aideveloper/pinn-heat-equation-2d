@@ -8,13 +8,13 @@ A structured 30-day engineering and scientific computing plan to elevate this 2D
 - **Day 4** [x]: Core Unit Tests Expansion (`pytest` fixtures, autograd graph integrity tests, boundary/IC edge cases, config validation tests, and resumable ablation execution).
 - **Day 5** [x]: Residual-Based Adaptive Sampling (RAR) (uniform candidate pool, PDE residual ranking, periodic top-k additions, and a capped adaptive set; the originally planned FDM baseline remains future work).
 - **Day 6** [x]: FDM Baseline & Diagnostics (stable FTCS solver, PINN/FDM/exact error and runtime comparison, per-step error plot, compact PINN/exact GIF, and CI).
-- **Day 7**: Loss Balancing I (static vs. dynamic loss weighting, gradient norm balancing).
-- **Day 8**: Loss Balancing II (Self-Adaptive PINN weights / NTK-inspired weighting).
-- **Day 9**: Architecture Improvements I (Random Fourier Features input embedding for high-frequency modes).
-- **Day 10**: Architecture Improvements II (Modified MLP / residual connections and Sine/GELU activation ablations).
-- **Day 11**: Sampling Strategies I (Latin Hypercube Sampling & Sobol sequences vs. uniform random).
-- **Day 12**: Sampling Strategies II (Residual-based Adaptive Distribution / RAD & RAR-G).
-- **Day 13**: Optimization & LR Schedulers (Adam + L-BFGS two-stage hybrid training, `ReduceLROnPlateau` vs `CosineAnnealingLR`).
+- **Day 7** [x]: Week 1 checkpoint (repo hygiene, measured-results documentation, citation metadata, lightweight hooks, and configuration-load coverage).
+- **Day 8**: Loss Balancing I (connect and test the existing adaptive-loss option; compare static and gradient-norm weighting).
+- **Day 9**: Loss Balancing II (Self-Adaptive PINN weights / NTK-inspired weighting; build on, rather than repeat, the existing Fourier-feature option).
+- **Day 10**: Architecture Improvements (residual connections and Sine/GELU ablations against the existing MLP and Fourier-feature baselines).
+- **Day 11**: Sampling Strategies I (Latin Hypercube Sampling and Sobol sequences vs. uniform random).
+- **Day 12**: Sampling Strategies II (extend the existing RAR sampler with Residual-based Adaptive Distribution / RAR-G).
+- **Day 13**: Optimization (Adam + L-BFGS two-stage training and scheduler comparisons; scheduler options already exist).
 - **Day 14**: Hard Boundary & Initial Condition Enforcement (distance-function ansatz $T(x,y,t) = x(1-x)y(1-y)t \hat{T}_\theta + T_0$).
 - **Day 15**: Mid-Point Benchmark & Ablation Study (compare baseline MLP vs. Fourier + L-BFGS + RAD).
 - **Day 16**: Generalization to Multi-Mode Initial Conditions ($T_0 = \sum a_{mn} \sin(m\pi x)\sin(n\pi y)$).

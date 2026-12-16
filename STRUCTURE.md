@@ -12,21 +12,31 @@ pinn-heat-equation-2d/
 ├── README.md              # Project overview, results table, how to run
 ├── AGENTS.md              # Rules for the AI coding agent
 ├── STRUCTURE.md           # This file
+├── CHANGELOG.md           # Week-one development summary
+├── CITATION.cff           # Citation metadata
+├── .pre-commit-config.yaml # Lightweight Ruff hooks
 ├── docs/
 │   ├── ROADMAP.md         # 30-day improvement plan
-│   └── BASELINE.md        # Baseline config, seed, runtime, and metrics
+│   ├── BASELINE.md        # Baseline config, seed, runtime, and metrics
+│   ├── ABLATIONS.md       # Measured ablation results and caveats
+│   ├── REPORT.md          # Draft scientific report
+│   ├── summary.csv        # Aggregated ablation measurements
+│   └── figures/           # Curated small ablation figures
 ├── .github/
 │   └── workflows/
 │       └── ci.yml         # Python 3.11 lint and fast-test workflow
 ├── configs/
 │   ├── default.yaml       # Default YAML hyperparameters; adaptive sampling disabled
 │   └── experiments/
-│       ├── baseline.yaml  # Uniform-sampling baseline
+│       ├── baseline.yaml
+│       ├── adaptive.yaml
+│       ├── fourier.yaml
+│       ├── fourier_adaptive.yaml
 │       └── rar.yaml       # Residual-adaptive collocation experiment
 ├── requirements.txt       # Pinned runtime dependencies
 ├── requirements-dev.txt   # Pinned dev dependencies (pytest, ruff)
 ├── pyproject.toml         # Ruff and pytest configuration
-├── Makefile               # Common tasks (install, test, lint, train)
+├── Makefile               # Common tasks, including a help target
 ├── .gitignore             # Files git must ignore
 ├── LICENSE                # MIT license
 ├── src/
@@ -46,24 +56,18 @@ pinn-heat-equation-2d/
 │   ├── test_fdm.py                # FDM accuracy and stability tests
 │   ├── test_visual_outputs.py     # Compact GIF output test
 │   ├── test_model_and_metrics.py  # Model shape, seed, and metrics tests
-│   ├── test_config.py             # YAML config loader and CLI override tests
+│   ├── test_config.py             # YAML config loader, CLI overrides, and all-config smoke test
 │   ├── test_sampling.py           # RAR domain, residual ranking, and cap tests
 │   ├── test_experiment_runner.py  # Resumable ablation runner tests
 │   ├── test_fourier_features.py   # Fourier feature embedding tests
-│   └── test_adaptive_and_scheduler.py # Adaptive loss and scheduler tests
+│   ├── test_adaptive_and_scheduler.py # Adaptive loss and scheduler tests
+│   └── test_core_unit_cases.py # Additional PDE, BC, and IC cases
 ├── scripts/
 │   ├── run_experiments.py # Resumable ablation runner with per-run logs
 │   ├── compare_fdm.py     # PINN, finite-difference, and exact comparison
 │   └── make_gif.py        # Compact two-panel PINN-versus-exact animation
 └── results/
-    ├── pinn.pt            # Trained model weights
-    ├── loss_curve.png     # Loss of each term vs epoch
-    ├── metrics.md         # Relative L2 error table (real numbers only)
-    ├── heat_evolution.gif # PINN vs exact vs error map
-    ├── comparison.json    # PINN/FDM/exact per-time errors and runtimes
-    ├── comparison.png     # PINN, FDM, exact, and absolute-error fields
-    ├── error_vs_time.png  # Relative L2 error for PINN and FDM
-    └── pinn_vs_exact.gif  # Compact PINN-versus-exact animation
+    └── metrics.md         # Retained evaluation summary; generated runs are ignored
 ```
 
 ## What each file does
@@ -120,5 +124,5 @@ python scripts/make_gif.py --run-dir results
 - Do not add files or folders outside this layout without a reason.
 - Keep paths relative to the repo root (use `pathlib.Path`).
 - `sampling.adaptive.enabled` defaults to false; experiments opt in explicitly.
-- Keep `results/` in git for small outputs (plots, metrics, GIF). Model weights are small, so commit `pinn.pt` too.
+- Keep generated checkpoints, raw run directories, logs, plots, and animations out of version control; curate small documentation figures under `docs/figures/`.
 - Every change to any file gets its own conventional commit (see `AGENTS.md`).

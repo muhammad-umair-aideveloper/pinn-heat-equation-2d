@@ -1,0 +1,26 @@
+# Changelog
+
+All notable project changes are documented here. The project follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- **Day 1:** Centralized configuration, reproducible utilities, automated
+  tests, and common project commands.
+- **Day 2:** YAML configuration loading, CLI overrides, and run-directory
+  support.
+- **Day 3:** Optional Fourier features, adaptive-loss configuration,
+  scheduler options, and ablation tooling.
+- **Day 4:** Expanded physics, configuration, and experiment-runner tests.
+- **Day 5:** Optional residual-based adaptive collocation sampling.
+- **Day 6:** Finite-difference comparison tools, diagnostic visualizations,
+  compact animation generation, and continuous integration.
+- **Day 7:** Week-one documentation, citation metadata, config-load coverage,
+  and generated-artifact hygiene.
+
+### Changed
+
+- Refreshed the README and added a research report draft based on recorded
+  ablation results.

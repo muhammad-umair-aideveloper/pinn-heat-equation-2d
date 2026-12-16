@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "2D Heat Equation PINN"
+type: software
+abstract: >-
+  A PyTorch physics-informed neural network project for the transient
+  two-dimensional heat equation, with optional Fourier features and
+  residual-based adaptive collocation.
+license: MIT
+repository-code: "https://github.com/muhammad-umair-aideveloper/pinn-heat-equation-2d"

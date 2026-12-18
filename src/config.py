@@ -39,6 +39,67 @@ class SamplingConfig:
 
 
 @dataclass
+class ModeConfig:
+    """One separable sine mode and its initial-condition amplitude."""
+
+    m: int = 1
+    n: int = 1
+    amplitude: float = 1.0
+
+    def validate(self) -> None:
+        """Validate positive spatial mode numbers and a finite amplitude."""
+        if self.m <= 0 or self.n <= 0:
+            raise ValueError("initial-condition mode numbers must be positive")
+        if not isinstance(self.amplitude, (int, float)):
+            raise ValueError("initial-condition mode amplitude must be numeric")
+
+
+@dataclass
+class InitialConditionConfig:
+    """Defines the sine modes composing the initial temperature field."""
+
+    modes: List[ModeConfig] = field(default_factory=lambda: [ModeConfig()])
+
+    def validate(self) -> None:
+        """Validate all configured initial-condition modes."""
+        if not self.modes:
+            raise ValueError("at least one initial-condition mode is required")
+        for mode in self.modes:
+            if not isinstance(mode, ModeConfig):
+                raise ValueError("initial-condition modes must be ModeConfig instances")
+            mode.validate()
+
+
+@dataclass
+class SourceConfig:
+    """Controls the optional manufactured forcing term."""
+
+    enabled: bool = False
+
+
+@dataclass
+class ProblemConfig:
+    """Groups source and initial-condition variants."""
+
+    source: SourceConfig = field(default_factory=SourceConfig)
+    ic: InitialConditionConfig = field(default_factory=InitialConditionConfig)
+
+
+@dataclass
+class HardConstraintsConfig:
+    """Controls analytical enforcement of the initial and boundary conditions."""
+
+    enabled: bool = False
+
+
+@dataclass
+class ModelOptionsConfig:
+    """Groups optional neural-network output transforms."""
+
+    hard_constraints: HardConstraintsConfig = field(default_factory=HardConstraintsConfig)
+
+
+@dataclass
 class PINNConfig:
     """Hyperparameters and configuration settings for PINN training and evaluation."""
 
@@ -59,6 +120,8 @@ class PINNConfig:
     fourier_features_enabled: bool = False
     fourier_num_features: int = 64
     fourier_sigma: float = 1.0
+    model: ModelOptionsConfig = field(default_factory=ModelOptionsConfig)
+    problem: ProblemConfig = field(default_factory=ProblemConfig)
 
     # Sampling per epoch
     n_collocation_pde: int = 5000  # Resampled interior points
@@ -136,6 +199,17 @@ class PINNConfig:
         if not isinstance(self.sampling.adaptive, AdaptiveSamplingConfig):
             raise ValueError("sampling.adaptive must be an AdaptiveSamplingConfig instance")
         self.sampling.adaptive.validate()
+        if not isinstance(self.model, ModelOptionsConfig):
+            raise ValueError("model must be a ModelOptionsConfig instance")
+        if not isinstance(self.model.hard_constraints, HardConstraintsConfig):
+            raise ValueError("model.hard_constraints must be a HardConstraintsConfig instance")
+        if not isinstance(self.problem, ProblemConfig):
+            raise ValueError("problem must be a ProblemConfig instance")
+        if not isinstance(self.problem.source, SourceConfig):
+            raise ValueError("problem.source must be a SourceConfig instance")
+        if not isinstance(self.problem.ic, InitialConditionConfig):
+            raise ValueError("problem.ic must be an InitialConditionConfig instance")
+        self.problem.ic.validate()
 
 
 def load_config(config_path: Optional[Path] = None) -> PINNConfig:
@@ -160,6 +234,39 @@ def load_config(config_path: Optional[Path] = None) -> PINNConfig:
             raise ValueError("sampling.adaptive configuration must be a mapping")
         data["sampling"] = SamplingConfig(
             adaptive=AdaptiveSamplingConfig(**adaptive_data)
+        )
+    if "model" in data:
+        model_data = data["model"]
+        if not isinstance(model_data, dict):
+            raise ValueError("model configuration must be a mapping")
+        hard_data = model_data.get("hard_constraints", {})
+        if not isinstance(hard_data, dict):
+            raise ValueError("model.hard_constraints configuration must be a mapping")
+        data["model"] = ModelOptionsConfig(
+            hard_constraints=HardConstraintsConfig(**hard_data)
+        )
+    if "problem" in data:
+        problem_data = data["problem"]
+        if not isinstance(problem_data, dict):
+            raise ValueError("problem configuration must be a mapping")
+        source_data = problem_data.get("source", {})
+        ic_data = problem_data.get("ic", {})
+        if not isinstance(source_data, dict) or not isinstance(ic_data, dict):
+            raise ValueError("problem.source and problem.ic configurations must be mappings")
+        modes_data = ic_data.get("modes", [{"m": 1, "n": 1, "amplitude": 1.0}])
+        if not isinstance(modes_data, list):
+            raise ValueError("problem.ic.modes must be a list")
+        try:
+            modes = [
+                ModeConfig(**mode) if isinstance(mode, dict) else ModeConfig(*mode)
+                for mode in modes_data
+            ]
+        except (TypeError, ValueError) as error:
+            message = "each problem.ic.modes entry must define m, n, and amplitude"
+            raise ValueError(message) from error
+        data["problem"] = ProblemConfig(
+            source=SourceConfig(**source_data),
+            ic=InitialConditionConfig(modes=modes),
         )
     path_fields = {"results_dir", "model_path", "loss_curve_path", "metrics_path", "gif_path"}
     for key in path_fields:

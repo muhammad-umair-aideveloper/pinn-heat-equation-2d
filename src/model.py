@@ -9,6 +9,7 @@ import torch.nn as nn
 
 from src.config import PINNConfig
 from src.fourier_features import RandomFourierFeatures
+from src.solutions import initial_condition_torch
 
 
 class HeatPINN(nn.Module):
@@ -107,11 +108,7 @@ class HeatPINN(nn.Module):
         x = (xyt[:, 0:1] - self.x_min) / (self.x_max - self.x_min)
         y = (xyt[:, 1:2] - self.y_min) / (self.y_max - self.y_min)
         t = xyt[:, 2:3]
-        initial = torch.zeros_like(raw_output)
-        for m, n, amplitude in self.initial_modes:
-            initial = initial + amplitude * torch.sin(torch.pi * m * x) * torch.sin(
-                torch.pi * n * y
-            )
+        initial = initial_condition_torch(x, y, self.initial_modes)
         boundary_factor = x * (1.0 - x) * y * (1.0 - y)
         return initial + t * boundary_factor * raw_output
 

@@ -21,6 +21,8 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.config import (
     HardConstraintsConfig,
+    InitialConditionConfig,
+    ModeConfig,
     ModelOptionsConfig,
     PINNConfig,
     ProblemConfig,
@@ -263,6 +265,41 @@ def test_manufactured_source_residual_is_zero_and_disabled_is_unchanged() -> Non
         off_model, x, y, t, off_config.alpha, off_config
     )
     assert torch.equal(residual_without_config, residual_with_source_off)
+
+
+def test_multimode_exact_solution_satisfies_pde_and_initial_condition() -> None:
+    """Verify every configured analytical sine mode decays with its eigenvalue."""
+    config = PINNConfig(
+        problem=ProblemConfig(
+            ic=InitialConditionConfig(
+                modes=[
+                    ModeConfig(m=1, n=1, amplitude=0.7),
+                    ModeConfig(m=2, n=3, amplitude=-0.2),
+                ]
+            )
+        )
+    )
+    model = ConfiguredExactSolutionModule(config).to(torch.float64)
+    torch.manual_seed(31)
+    x = torch.rand(16, 1, dtype=torch.float64, requires_grad=True)
+    y = torch.rand(16, 1, dtype=torch.float64, requires_grad=True)
+    t = torch.rand(16, 1, dtype=torch.float64, requires_grad=True)
+    residual = compute_pde_residual(model, x, y, t, config.alpha, config)
+    assert torch.max(torch.abs(residual)).item() < 1e-10
+
+    ic_pts = torch.cat((x.detach(), y.detach(), torch.zeros_like(t)), dim=1)
+    assert compute_ic_loss(model, ic_pts, config).item() < 1e-12
+
+
+def test_default_analytical_solution_keeps_single_mode() -> None:
+    """Verify default config and explicit baseline mode yield identical values."""
+    config = PINNConfig()
+    points = torch.tensor([[0.2, 0.6, 0.3], [0.8, 0.4, 0.9]])
+    assert torch.allclose(
+        exact_solution_torch(points, config),
+        ExactHeatSolutionModule(config.alpha)(points),
+        atol=1e-7,
+    )
 
 
 def run_all_tests() -> None:

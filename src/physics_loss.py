@@ -18,7 +18,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
-from src.solutions import source_term_torch
+from src.solutions import initial_condition_torch, source_term_torch
 
 
 def sample_collocation_points(
@@ -164,6 +164,7 @@ def compute_pde_residual(
 def compute_ic_loss(
     model: nn.Module,
     ic_pts: torch.Tensor,
+    config: PINNConfig | None = None,
 ) -> torch.Tensor:
     """Compute initial condition loss at t = 0: T(x, y, 0) = sin(pi*x) * sin(pi*y).
 
@@ -177,7 +178,15 @@ def compute_ic_loss(
     T_pred = model(ic_pts)
     x = ic_pts[:, 0:1]
     y = ic_pts[:, 1:2]
-    T_exact_ic = torch.sin(math.pi * x) * torch.sin(math.pi * y)
+    if config is not None:
+        x = (x - config.x_min) / (config.x_max - config.x_min)
+        y = (y - config.y_min) / (config.y_max - config.y_min)
+    modes = (
+        tuple((mode.m, mode.n, mode.amplitude) for mode in config.problem.ic.modes)
+        if config is not None
+        else ((1, 1, 1.0),)
+    )
+    T_exact_ic = initial_condition_torch(x, y, modes)
 
     return torch.mean((T_pred - T_exact_ic) ** 2)
 
@@ -226,7 +235,7 @@ def compute_total_loss(
         loss_ic = torch.zeros((), device=x_pde.device)
         loss_bc = torch.zeros((), device=x_pde.device)
     else:
-        loss_ic = compute_ic_loss(model, ic_pts)
+        loss_ic = compute_ic_loss(model, ic_pts, config)
         loss_bc = compute_bc_loss(model, bc_pts)
 
     total_loss = (

@@ -9,6 +9,16 @@ import torch
 from src.config import ModeConfig, PINNConfig
 
 
+def initial_condition_torch(
+    x: torch.Tensor, y: torch.Tensor, modes: Sequence[tuple[int, int, float]]
+) -> torch.Tensor:
+    """Evaluate the configured sine-mode initial temperature field."""
+    result = torch.zeros_like(x)
+    for m, n, amplitude in modes:
+        result = result + amplitude * torch.sin(math.pi * m * x) * torch.sin(math.pi * n * y)
+    return result
+
+
 def exact_solution_torch(xyt: torch.Tensor, config: PINNConfig) -> torch.Tensor:
     """Evaluate the configured analytical temperature field."""
     x = (xyt[:, 0:1] - config.x_min) / (config.x_max - config.x_min)

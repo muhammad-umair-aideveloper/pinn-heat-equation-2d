@@ -21,7 +21,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import PINNConfig, load_config
 from src.fdm import solve_heat_equation
 from src.metrics import compute_error_summary
-from src.model import HeatPINN
+from src.model import HeatPINN, build_model
 from src.utils import load_checkpoint, resolve_device
 from src.visualize import exact_solution_np
 
@@ -41,16 +41,7 @@ def load_run_model(run_dir: Path, config: PINNConfig) -> tuple[HeatPINN, torch.d
     checkpoint_path = best_checkpoint if best_checkpoint.exists() else run_dir / "pinn.pt"
     device = resolve_device(config.device)
     checkpoint = load_checkpoint(checkpoint_path, device)
-    model = HeatPINN(
-        input_dim=config.input_dim,
-        hidden_dim=config.hidden_dim,
-        num_hidden_layers=config.num_hidden_layers,
-        output_dim=config.output_dim,
-        fourier_features_enabled=config.fourier_features_enabled,
-        fourier_num_features=config.fourier_num_features,
-        fourier_sigma=config.fourier_sigma,
-        seed=config.seed,
-    ).to(device)
+    model = build_model(config).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
     return model, device, checkpoint_path

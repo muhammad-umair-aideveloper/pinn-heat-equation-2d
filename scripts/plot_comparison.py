@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 from src.config import PINNConfig, load_config
-from src.model import HeatPINN
+from src.model import build_model
 from src.utils import load_checkpoint
 from src.visualize import exact_solution_np
 
@@ -90,16 +90,7 @@ def plot_method_heatmaps(
         run_dir = input_root / f"{method}_seed{seed}"
         cfg: PINNConfig = load_config(run_dir / "config.yaml")
         cp = load_checkpoint(run_dir / "pinn.pt", torch.device("cpu"))
-        model = HeatPINN(
-            input_dim=cfg.input_dim,
-            hidden_dim=cfg.hidden_dim,
-            num_hidden_layers=cfg.num_hidden_layers,
-            output_dim=cfg.output_dim,
-            fourier_features_enabled=cfg.fourier_features_enabled,
-            fourier_num_features=cfg.fourier_num_features,
-            fourier_sigma=cfg.fourier_sigma,
-            seed=cfg.seed,
-        )
+        model = build_model(cfg)
         model.load_state_dict(cp["model_state_dict"])
         model.eval()
         with torch.no_grad():

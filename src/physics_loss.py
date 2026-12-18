@@ -217,8 +217,12 @@ def compute_total_loss(
         Tuple of (total_loss_tensor, loss_dict_with_float_values).
     """
     loss_pde = compute_pde_residual_loss(model, x_pde, y_pde, t_pde, config.alpha)
-    loss_ic = compute_ic_loss(model, ic_pts)
-    loss_bc = compute_bc_loss(model, bc_pts)
+    if config.model.hard_constraints.enabled:
+        loss_ic = torch.zeros((), device=x_pde.device)
+        loss_bc = torch.zeros((), device=x_pde.device)
+    else:
+        loss_ic = compute_ic_loss(model, ic_pts)
+        loss_bc = compute_bc_loss(model, bc_pts)
 
     total_loss = (
         config.weight_pde * loss_pde + config.weight_ic * loss_ic + config.weight_bc * loss_bc

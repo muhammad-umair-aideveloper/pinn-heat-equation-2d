@@ -7,6 +7,7 @@ and predicting temperature T(x, y, t).
 import torch
 import torch.nn as nn
 
+from src.config import PINNConfig
 from src.fourier_features import RandomFourierFeatures
 
 
@@ -30,6 +31,9 @@ class HeatPINN(nn.Module):
         fourier_num_features: int = 64,
         fourier_sigma: float = 1.0,
         seed: int = 42,
+        hard_constraints_enabled: bool = False,
+        initial_modes: tuple[tuple[int, int, float], ...] = ((1, 1, 1.0),),
+        domain_bounds: tuple[float, float, float, float] = (0.0, 1.0, 0.0, 1.0),
     ) -> None:
         """Initialize HeatPINN layers and apply Xavier initialization.
 
@@ -42,8 +46,14 @@ class HeatPINN(nn.Module):
             fourier_num_features: Number of Fourier frequency pairs.
             fourier_sigma: Standard deviation for Fourier frequency matrix.
             seed: Random seed for Fourier feature matrix.
+            hard_constraints_enabled: Apply analytical initial and boundary conditions.
+            initial_modes: Sine modes as (m, n, amplitude) tuples.
+            domain_bounds: Spatial bounds as (x_min, x_max, y_min, y_max).
         """
         super().__init__()
+        self.hard_constraints_enabled = hard_constraints_enabled
+        self.initial_modes = initial_modes
+        self.x_min, self.x_max, self.y_min, self.y_max = domain_bounds
         self.fourier: RandomFourierFeatures | None = None
         net_in_dim = input_dim
         if fourier_features_enabled:
@@ -89,6 +99,38 @@ class HeatPINN(nn.Module):
         Returns:
             Tensor of shape (N, 1) representing predicted temperature T.
         """
-        if self.fourier is not None:
-            xyt = self.fourier(xyt)
-        return self.network(xyt)
+        network_input = self.fourier(xyt) if self.fourier is not None else xyt
+        raw_output = self.network(network_input)
+        if not self.hard_constraints_enabled:
+            return raw_output
+
+        x = (xyt[:, 0:1] - self.x_min) / (self.x_max - self.x_min)
+        y = (xyt[:, 1:2] - self.y_min) / (self.y_max - self.y_min)
+        t = xyt[:, 2:3]
+        initial = torch.zeros_like(raw_output)
+        for m, n, amplitude in self.initial_modes:
+            initial = initial + amplitude * torch.sin(torch.pi * m * x) * torch.sin(
+                torch.pi * n * y
+            )
+        boundary_factor = x * (1.0 - x) * y * (1.0 - y)
+        return initial + t * boundary_factor * raw_output
+
+
+def build_model(config: PINNConfig) -> HeatPINN:
+    """Construct a PINN with architecture and output transform from configuration."""
+    modes = tuple(
+        (mode.m, mode.n, mode.amplitude) for mode in config.problem.ic.modes
+    )
+    return HeatPINN(
+        input_dim=config.input_dim,
+        hidden_dim=config.hidden_dim,
+        num_hidden_layers=config.num_hidden_layers,
+        output_dim=config.output_dim,
+        fourier_features_enabled=config.fourier_features_enabled,
+        fourier_num_features=config.fourier_num_features,
+        fourier_sigma=config.fourier_sigma,
+        seed=config.seed,
+        hard_constraints_enabled=config.model.hard_constraints.enabled,
+        initial_modes=modes,
+        domain_bounds=(config.x_min, config.x_max, config.y_min, config.y_max),
+    )

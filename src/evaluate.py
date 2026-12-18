@@ -25,7 +25,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.config import PINNConfig, load_config
 from src.metrics import compute_error_summary
-from src.model import HeatPINN
+from src.model import build_model
 from src.utils import get_logger, load_checkpoint, resolve_device
 from src.visualize import exact_solution_np
 
@@ -161,16 +161,7 @@ def run_evaluation(config: Optional[PINNConfig] = None) -> Dict[float, Dict[str,
 
     device = resolve_device(config.device)
     checkpoint = load_checkpoint(config.model_path, device)
-    model = HeatPINN(
-        input_dim=config.input_dim,
-        hidden_dim=config.hidden_dim,
-        num_hidden_layers=config.num_hidden_layers,
-        output_dim=config.output_dim,
-        fourier_features_enabled=config.fourier_features_enabled,
-        fourier_num_features=config.fourier_num_features,
-        fourier_sigma=config.fourier_sigma,
-        seed=config.seed,
-    ).to(device)
+    model = build_model(config).to(device)
 
     model.load_state_dict(checkpoint["model_state_dict"])
     logger.info("Loaded trained checkpoint from: %s", config.model_path)

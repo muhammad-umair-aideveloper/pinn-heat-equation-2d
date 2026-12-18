@@ -27,7 +27,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig, load_config, save_config
-from src.model import HeatPINN
+from src.model import build_model
 from src.physics_loss import compute_total_loss, sample_collocation_points
 from src.sampling import (
     merge_adaptive_points,
@@ -83,16 +83,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     )
 
     # 2. Instantiate Model and Optimizer
-    model = HeatPINN(
-        input_dim=config.input_dim,
-        hidden_dim=config.hidden_dim,
-        num_hidden_layers=config.num_hidden_layers,
-        output_dim=config.output_dim,
-        fourier_features_enabled=config.fourier_features_enabled,
-        fourier_num_features=config.fourier_num_features,
-        fourier_sigma=config.fourier_sigma,
-        seed=config.seed,
-    ).to(device)
+    model = build_model(config).to(device)
 
     optimizer = optim.Adam(model.parameters(), lr=config.learning_rate)
     scheduler = build_scheduler(optimizer, config)

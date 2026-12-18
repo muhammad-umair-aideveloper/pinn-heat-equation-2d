@@ -246,7 +246,7 @@ def generate_heat_evolution_gif(
 
 
 if __name__ == "__main__":
-    from src.model import HeatPINN
+    from src.model import build_model
 
     parser = argparse.ArgumentParser(description="Visualize 2D Heat Equation PINN.")
     parser.add_argument(
@@ -262,12 +262,7 @@ if __name__ == "__main__":
 
     dev = torch.device(cfg.device)
     checkpoint = load_checkpoint(cfg.model_path, dev)
-    net = HeatPINN(
-        input_dim=cfg.input_dim,
-        hidden_dim=cfg.hidden_dim,
-        num_hidden_layers=cfg.num_hidden_layers,
-        output_dim=cfg.output_dim,
-    ).to(dev)
+    net = build_model(cfg).to(dev)
     net.load_state_dict(checkpoint["model_state_dict"])
     print(f"Loaded checkpoint from: {cfg.model_path}")
 

@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.config import PINNConfig
+from src.config import HardConstraintsConfig, ModelOptionsConfig, PINNConfig
 from src.model import HeatPINN
 from src.physics_loss import (
     compute_bc_loss,
@@ -174,6 +174,50 @@ def test_d_model_shape_and_finite_loss() -> None:
         "[Test D] Forward shape, finite losses, and backward grads verified. "
         f"Total loss: {loss_dict['loss_total']:.4f}"
     )
+
+
+def test_hard_constraints_enforce_ic_bc_and_default_is_unchanged() -> None:
+    """Verify hard output ansatz satisfies conditions and disabled output stays raw."""
+    torch.manual_seed(17)
+    constrained = HeatPINN(hidden_dim=12, num_hidden_layers=2, hard_constraints_enabled=True)
+    x = torch.linspace(0.0, 1.0, 21).unsqueeze(1)
+    y = torch.linspace(0.0, 1.0, 21).unsqueeze(1)
+    zero_t = torch.zeros_like(x)
+    ic_points = torch.cat((x, y, zero_t), dim=1)
+    expected_ic = torch.sin(torch.pi * x) * torch.sin(torch.pi * y)
+    assert torch.max(torch.abs(constrained(ic_points) - expected_ic)).item() < 1e-6
+
+    time = torch.full_like(x, 0.7)
+    boundaries = torch.cat(
+        (
+            torch.cat((torch.zeros_like(x), y, time), dim=1),
+            torch.cat((torch.ones_like(x), y, time), dim=1),
+            torch.cat((x, torch.zeros_like(y), time), dim=1),
+            torch.cat((x, torch.ones_like(y), time), dim=1),
+        ),
+        dim=0,
+    )
+    assert torch.max(torch.abs(constrained(boundaries))).item() < 1e-6
+
+    unconstrained = HeatPINN(hidden_dim=12, num_hidden_layers=2)
+    assert torch.equal(unconstrained(ic_points), unconstrained.network(ic_points))
+
+
+def test_hard_constraints_skip_redundant_ic_and_bc_losses() -> None:
+    """Verify analytically enforced conditions contribute no penalty terms."""
+    config = PINNConfig(
+        model=ModelOptionsConfig(hard_constraints=HardConstraintsConfig(enabled=True)),
+        n_collocation_pde=8,
+        n_collocation_ic=8,
+        n_collocation_bc=8,
+    )
+    model = HeatPINN(hard_constraints_enabled=True)
+    x_pde, y_pde, t_pde, ic_pts, bc_pts = sample_collocation_points(
+        config, torch.device("cpu")
+    )
+    _, losses = compute_total_loss(model, x_pde, y_pde, t_pde, ic_pts, bc_pts, config)
+    assert losses["loss_ic"] == 0.0
+    assert losses["loss_bc"] == 0.0
 
 
 def run_all_tests() -> None:

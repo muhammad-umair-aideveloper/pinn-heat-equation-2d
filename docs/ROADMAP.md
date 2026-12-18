@@ -10,7 +10,7 @@ A structured 30-day engineering and scientific computing plan to elevate this 2D
 - **Day 6** [x]: FDM Baseline & Diagnostics (stable FTCS solver, PINN/FDM/exact error and runtime comparison, per-step error plot, compact PINN/exact GIF, and CI).
 - **Day 7** [x]: Week 1 checkpoint (repo hygiene, measured-results documentation, citation metadata, lightweight hooks, and configuration-load coverage).
 - **Day 8**: Loss Balancing I (connect and test the existing adaptive-loss option; compare static and gradient-norm weighting).
-- **Day 9**: Loss Balancing II (Self-Adaptive PINN weights / NTK-inspired weighting; build on, rather than repeat, the existing Fourier-feature option).
+- **Day 9** [x]: Hard-constraint initial/boundary enforcement, manufactured source forcing, multi-mode initial conditions, and matched/separate variant reporting (experiment measurements pending).
 - **Day 10**: Architecture Improvements (residual connections and Sine/GELU ablations against the existing MLP and Fourier-feature baselines).
 - **Day 11**: Sampling Strategies I (Latin Hypercube Sampling and Sobol sequences vs. uniform random).
 - **Day 12**: Sampling Strategies II (extend the existing RAR sampler with Residual-based Adaptive Distribution / RAR-G).

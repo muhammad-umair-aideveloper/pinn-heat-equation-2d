@@ -28,6 +28,52 @@ See [the ablation report](docs/ABLATIONS.md) for per-method caveats and [the dra
 
 The default network is a four-hidden-layer, 64-unit `tanh` MLP. Its weighted objective combines the PDE residual, initial condition, and four zero-Dirichlet boundaries. Fourier features, adaptive loss weighting, schedulers, and residual-based adaptive sampling are optional; default training settings remain unchanged.
 
+## Problem variants
+
+The Day 9 options are disabled by default, so the existing single-mode,
+unforced training setup remains the default. Start from
+`configs/default.yaml` and enable only the option being studied.
+
+Hard constraints analytically enforce the configured initial condition and
+homogeneous Dirichlet boundaries; the corresponding penalty losses are skipped:
+
+```yaml
+model:
+  hard_constraints:
+    enabled: true
+```
+
+The manufactured-source variant uses the same initial field with an
+exponentially decaying reference solution and its closed-form forcing:
+
+```yaml
+problem:
+  source:
+    enabled: true
+```
+
+Multi-mode initial data is configured as a list of `(m, n, amplitude)` entries.
+The analytical reference is the sum of heat-equation modes, each decaying at
+its own eigenvalue:
+
+```yaml
+problem:
+  ic:
+    modes:
+      - {m: 1, n: 1, amplitude: 1.0}
+      - {m: 2, n: 1, amplitude: 0.25}
+```
+
+Each variant is evaluated against its own analytical reference. Hard-constraint
+comparisons are paired with baseline runs using the same seeds and epoch
+counts; source and multi-mode results are reported separately.
+
+| Variant | Measured results |
+|---|---|
+| Hard constraints vs baseline | TBD |
+| Manufactured source | TBD |
+| Multi-mode initial condition | TBD |
+
 ## Quick start
 
 In Windows PowerShell:

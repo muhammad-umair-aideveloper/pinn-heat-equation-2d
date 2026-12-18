@@ -32,7 +32,10 @@ pinn-heat-equation-2d/
 │       ├── adaptive.yaml
 │       ├── fourier.yaml
 │       ├── fourier_adaptive.yaml
-│       └── rar.yaml       # Residual-adaptive collocation experiment
+│       ├── rar.yaml       # Residual-adaptive collocation experiment
+│       ├── hard_constraints.yaml
+│       ├── source_term.yaml
+│       └── multimode_ic.yaml
 ├── requirements.txt       # Pinned runtime dependencies
 ├── requirements-dev.txt   # Pinned dev dependencies (pytest, ruff)
 ├── pyproject.toml         # Ruff and pytest configuration
@@ -47,6 +50,7 @@ pinn-heat-equation-2d/
 │   ├── sampling.py        # Uniform candidates and residual-adaptive point selection
 │   ├── fdm.py             # Stable explicit FTCS reference solver
 │   ├── metrics.py         # Relative L2 and max absolute error metrics
+│   ├── solutions.py       # Analytical problem references and source forcing
 │   ├── utils.py           # Global seed and logging helpers
 │   ├── train.py           # Training loop, saves model and loss curve
 │   ├── evaluate.py        # Relative L2 error vs exact solution
@@ -74,13 +78,14 @@ pinn-heat-equation-2d/
 
 | File | Responsibility |
 |---|---|
-| `src/config.py` | Alpha, epochs, learning rate, number of collocation points, loss weights, random seed, grid size. No magic numbers elsewhere. |
-| `src/model.py` | MLP with input (x, y, t), 4 hidden layers x 64 units, `tanh` activation, output T. Xavier initialization. |
-| `src/physics_loss.py` | Computes dT/dt, d2T/dx2, d2T/dy2 with `torch.autograd.grad(create_graph=True)`. Returns the PDE residual loss, initial condition loss (T = sin(pi x) sin(pi y) at t=0) and boundary loss (T = 0 on all 4 edges), then the weighted total. |
+| `src/config.py` | Physics and training settings, including disabled-by-default hard constraints, source forcing, and initial sine modes. |
+| `src/model.py` | MLP with an optional hard-constraint output transform; Xavier initialization. |
+| `src/physics_loss.py` | Computes autograd PDE derivatives, optional source residual, and weighted PDE/IC/BC losses. |
+| `src/solutions.py` | Computes configured analytical reference fields, initial modes, and manufactured source. |
 | `src/sampling.py` | Samples candidate coordinates uniformly, ranks them by absolute PDE residual, and merges the highest-scoring points subject to a configured cap. |
 | `src/fdm.py` | Solves the configured 2D heat equation with explicit FTCS and rejects requested time steps above its stability limit. |
 | `src/train.py` | Adam optimizer, new random collocation points every epoch, optional residual-adaptive additions when enabled, logs each loss term every 100 epochs, saves `results/pinn.pt` and `results/loss_curve.png`. |
-| `src/evaluate.py` | Compares the PINN with the exact solution `sin(pi x) sin(pi y) exp(-2 pi^2 alpha t)` on a 50x50 grid at t = 0, 0.25, 0.5, 1.0 and writes the relative L2 error to `results/metrics.md`. |
+| `src/evaluate.py` | Compares the PINN with its configured exact reference and writes relative L2 error to the run metrics. |
 | `src/visualize.py` | Builds `results/heat_evolution.gif`: 3 panels (PINN, exact, absolute error), shared colorbar, 40 frames, time in the title. |
 | `scripts/compare_fdm.py` | Compares the best available PINN checkpoint, FTCS, and analytical solution; writes `comparison.json`, `comparison.png`, and `error_vs_time.png` to a run directory. |
 | `scripts/make_gif.py` | Writes a compact two-panel PINN-versus-exact GIF, capped at 2 MB. |
@@ -123,6 +128,6 @@ python scripts/make_gif.py --run-dir results
 
 - Do not add files or folders outside this layout without a reason.
 - Keep paths relative to the repo root (use `pathlib.Path`).
-- `sampling.adaptive.enabled` defaults to false; experiments opt in explicitly.
+- Optional features in `model.hard_constraints`, `problem.source`, and `sampling.adaptive` default to false.
 - Keep generated checkpoints, raw run directories, logs, plots, and animations out of version control; curate small documentation figures under `docs/figures/`.
 - Every change to any file gets its own conventional commit (see `AGENTS.md`).

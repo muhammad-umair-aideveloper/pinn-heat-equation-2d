@@ -19,6 +19,8 @@ All notable project changes are documented here. The project follows
   compact animation generation, and continuous integration.
 - **Day 7:** Week-one documentation, citation metadata, config-load coverage,
   and generated-artifact hygiene.
+- **Day 9:** Optional hard initial/boundary constraints, manufactured source
+  forcing, multi-mode initial conditions, and separate matched-result reports.
 
 ### Changed
 

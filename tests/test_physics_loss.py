@@ -19,15 +19,36 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.config import HardConstraintsConfig, ModelOptionsConfig, PINNConfig
+from src.config import (
+    HardConstraintsConfig,
+    ModelOptionsConfig,
+    PINNConfig,
+    ProblemConfig,
+    SourceConfig,
+)
 from src.model import HeatPINN
 from src.physics_loss import (
     compute_bc_loss,
     compute_ic_loss,
+    compute_pde_residual,
     compute_pde_residual_loss,
     compute_total_loss,
     sample_collocation_points,
 )
+from src.solutions import exact_solution_torch
+
+
+class ConfiguredExactSolutionModule(nn.Module):
+    """Module wrapper for the configured analytical reference solution."""
+
+    def __init__(self, config: PINNConfig) -> None:
+        """Store the problem configuration used by the analytical solution."""
+        super().__init__()
+        self.config = config
+
+    def forward(self, xyt: torch.Tensor) -> torch.Tensor:
+        """Evaluate the exact field at the supplied coordinates."""
+        return exact_solution_torch(xyt, self.config)
 
 
 class ExactHeatSolutionModule(nn.Module):
@@ -218,6 +239,30 @@ def test_hard_constraints_skip_redundant_ic_and_bc_losses() -> None:
     _, losses = compute_total_loss(model, x_pde, y_pde, t_pde, ic_pts, bc_pts, config)
     assert losses["loss_ic"] == 0.0
     assert losses["loss_bc"] == 0.0
+
+
+def test_manufactured_source_residual_is_zero_and_disabled_is_unchanged() -> None:
+    """Verify source forcing cancels the exact residual and OFF leaves it untouched."""
+    source_config = PINNConfig(
+        problem=ProblemConfig(source=SourceConfig(enabled=True))
+    )
+    model = ConfiguredExactSolutionModule(source_config).to(torch.float64)
+    torch.manual_seed(29)
+    x = torch.rand(12, 1, dtype=torch.float64, requires_grad=True)
+    y = torch.rand(12, 1, dtype=torch.float64, requires_grad=True)
+    t = torch.rand(12, 1, dtype=torch.float64, requires_grad=True)
+    residual = compute_pde_residual(model, x, y, t, source_config.alpha, source_config)
+    assert torch.max(torch.abs(residual)).item() < 1e-10
+
+    off_config = PINNConfig()
+    off_model = ConfiguredExactSolutionModule(off_config).to(torch.float64)
+    residual_without_config = compute_pde_residual(
+        off_model, x, y, t, off_config.alpha
+    )
+    residual_with_source_off = compute_pde_residual(
+        off_model, x, y, t, off_config.alpha, off_config
+    )
+    assert torch.equal(residual_without_config, residual_with_source_off)
 
 
 def run_all_tests() -> None:

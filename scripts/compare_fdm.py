@@ -167,7 +167,10 @@ def compare_run(run_dir: Path, grid_size: int | None = None) -> dict[str, Any]:
     X, Y = np.meshgrid(x, y)
     exact_start = time.perf_counter()
     exact_fields = np.stack(
-        [exact_solution_np(X, Y, float(current_time), config.alpha) for current_time in times]
+        [
+            exact_solution_np(X, Y, float(current_time), config.alpha, config)
+            for current_time in times
+        ]
     )
     exact_runtime = time.perf_counter() - exact_start
 

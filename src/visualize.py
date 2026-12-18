@@ -27,13 +27,16 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
+from src.solutions import exact_solution_np as configured_exact_solution_np
 from src.utils import get_logger, load_checkpoint
 
 logger = get_logger("pinn.visualize")
 
 
-def exact_solution_np(x: np.ndarray, y: np.ndarray, t: float, alpha: float) -> np.ndarray:
-    """Compute exact analytical solution: sin(pi*x) * sin(pi*y) * exp(-2*pi^2*alpha*t).
+def exact_solution_np(
+    x: np.ndarray, y: np.ndarray, t: float, alpha: float, config: PINNConfig | None = None
+) -> np.ndarray:
+    """Compute the analytical heat-equation solution for the selected problem.
 
     Args:
         x: 2D array of x coordinates.
@@ -44,8 +47,19 @@ def exact_solution_np(x: np.ndarray, y: np.ndarray, t: float, alpha: float) -> n
     Returns:
         2D array of exact temperatures.
     """
-    decay = np.exp(-2.0 * (np.pi**2) * alpha * t)
-    return np.sin(np.pi * x) * np.sin(np.pi * y) * decay
+    if config is None:
+        return configured_exact_solution_np(x, y, t, alpha)
+    return configured_exact_solution_np(
+        x,
+        y,
+        t,
+        alpha,
+        modes=config.problem.ic.modes,
+        source_enabled=config.problem.source.enabled,
+        x_bounds=(config.x_min, config.x_max),
+        y_bounds=(config.y_min, config.y_max),
+        t_min=config.t_min,
+    )
 
 
 def plot_loss_curve(
@@ -172,7 +186,7 @@ def generate_heat_evolution_gif(
             T_pinn = pred_flat.reshape((n_grid, n_grid))
 
             # Exact solution
-            T_exact = exact_solution_np(X, Y, t, config.alpha)
+            T_exact = exact_solution_np(X, Y, t, config.alpha, config)
 
             # Absolute error
             abs_error = np.abs(T_pinn - T_exact)

@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
+from src.solutions import source_term_torch
 
 
 def sample_collocation_points(
@@ -127,6 +128,7 @@ def compute_pde_residual(
     y: torch.Tensor,
     t: torch.Tensor,
     alpha: float,
+    config: PINNConfig | None = None,
 ) -> torch.Tensor:
     """Compute pointwise heat-equation residuals with differentiable derivatives.
 
@@ -153,6 +155,8 @@ def compute_pde_residual(
 
     # Heat equation residual: R = dT/dt - alpha * (d2T/dx2 + d2T/dy2)
     residual = T_t - alpha * (T_xx + T_yy)
+    if config is not None and config.problem.source.enabled:
+        residual = residual - source_term_torch(xyt, config)
 
     return residual
 
@@ -216,7 +220,8 @@ def compute_total_loss(
     Returns:
         Tuple of (total_loss_tensor, loss_dict_with_float_values).
     """
-    loss_pde = compute_pde_residual_loss(model, x_pde, y_pde, t_pde, config.alpha)
+    residual = compute_pde_residual(model, x_pde, y_pde, t_pde, config.alpha, config)
+    loss_pde = torch.mean(residual**2)
     if config.model.hard_constraints.enabled:
         loss_ic = torch.zeros((), device=x_pde.device)
         loss_bc = torch.zeros((), device=x_pde.device)

@@ -101,7 +101,9 @@ def generate_comparison_gif(
             predictions.append(
                 model(coordinates).cpu().numpy().reshape(grid_size, grid_size)
             )
-            exact_fields.append(exact_solution_np(X, Y, float(current_time), config.alpha))
+            exact_fields.append(
+                exact_solution_np(X, Y, float(current_time), config.alpha, config)
+            )
 
     minimum = min(0.0, *(float(np.min(field)) for field in predictions + exact_fields))
     maximum = max(float(np.max(field)) for field in predictions + exact_fields)

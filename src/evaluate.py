@@ -68,7 +68,7 @@ def evaluate_relative_l2_errors(
 
             pred_flat = model(xyt).cpu().numpy().flatten()
             T_pred = pred_flat.reshape((n_grid, n_grid))
-            T_exact = exact_solution_np(X, Y, t, config.alpha)
+            T_exact = exact_solution_np(X, Y, t, config.alpha, config)
 
             summary = compute_error_summary(T_pred, T_exact)
             summary["l2_exact"] = float(np.linalg.norm(T_exact))

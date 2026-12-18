@@ -78,8 +78,6 @@ def plot_method_heatmaps(
     x_vals = np.linspace(0.0, 1.0, n_grid)
     y_vals = np.linspace(0.0, 1.0, n_grid)
     X, Y = np.meshgrid(x_vals, y_vals)
-    T_exact = exact_solution_np(X, Y, t_val, 0.01)
-
     xf = torch.from_numpy(X.flatten().astype(np.float32)).unsqueeze(1)
     yf = torch.from_numpy(Y.flatten().astype(np.float32)).unsqueeze(1)
     tf = torch.full_like(xf, t_val)
@@ -89,6 +87,7 @@ def plot_method_heatmaps(
     for row_idx, method in enumerate(METHODS):
         run_dir = input_root / f"{method}_seed{seed}"
         cfg: PINNConfig = load_config(run_dir / "config.yaml")
+        T_exact = exact_solution_np(X, Y, t_val, cfg.alpha, cfg)
         cp = load_checkpoint(run_dir / "pinn.pt", torch.device("cpu"))
         model = build_model(cfg)
         model.load_state_dict(cp["model_state_dict"])

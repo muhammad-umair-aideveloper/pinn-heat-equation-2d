@@ -5,8 +5,15 @@ RUN ?= results
 FULL_EPOCHS ?= 500
 FULL_SEEDS ?= 0
 METHODS ?= baseline fourier adaptive fourier_adaptive rar
+DAY9_METHODS ?= baseline hard_constraints source_term multimode_ic
+DAY9_SEEDS ?= 0 1 2
+DAY9_EPOCHS ?= 5000
+DAY9_RUNS ?= results/ablations-day9
+DAY9_QUICK_RUNS ?= results/ablations-day9-quick
+DAY9_QUICK_EPOCHS ?= 3
+DAY9_QUICK_N_PDE ?= 256
 
-.PHONY: help install test lint format train evaluate visualize compare ablate ablate-quick ablate-full
+.PHONY: help install test lint format train evaluate visualize compare ablate ablate-quick ablate-full ablate-day9 ablate-day9-quick
 
 help:
 	@echo Available targets:
@@ -22,6 +29,8 @@ help:
 	@echo   ablate        Run the configured ablation experiments
 	@echo   ablate-quick  Run a short baseline experiment
 	@echo   ablate-full   Run configured full ablation experiments
+	@echo   ablate-day9   Run matched Day 9 experiments and summaries
+	@echo   ablate-day9-quick  Run one-seed Day 9 smoke experiments
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -59,3 +68,13 @@ ablate-full:
 	$(PYTHON) scripts/run_experiments.py --epochs $(FULL_EPOCHS) --seeds $(FULL_SEEDS) --only $(METHODS)
 	$(PYTHON) scripts/aggregate_results.py
 	$(PYTHON) scripts/plot_comparison.py
+
+ablate-day9:
+	$(PYTHON) scripts/run_experiments.py --epochs $(DAY9_EPOCHS) --seeds $(DAY9_SEEDS) --only $(DAY9_METHODS) --output-root $(DAY9_RUNS)
+	$(PYTHON) scripts/aggregate_results.py --input-root $(DAY9_RUNS) --output-csv results/day9-full/summary.csv --day9
+	$(PYTHON) scripts/plot_comparison.py --summary-csv results/day9-full/summary.csv --figures-dir docs/figures/day9-full --day9
+
+ablate-day9-quick:
+	$(PYTHON) scripts/run_experiments.py --epochs $(DAY9_QUICK_EPOCHS) --n-pde $(DAY9_QUICK_N_PDE) --seeds 0 --only $(DAY9_METHODS) --output-root $(DAY9_QUICK_RUNS)
+	$(PYTHON) scripts/aggregate_results.py --input-root $(DAY9_QUICK_RUNS) --output-csv results/day9-quick/summary.csv --day9
+	$(PYTHON) scripts/plot_comparison.py --summary-csv results/day9-quick/summary.csv --figures-dir docs/figures/day9-quick --day9

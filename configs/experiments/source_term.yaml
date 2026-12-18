@@ -1,3 +1,4 @@
+scheduler: cosine
 problem:
   source:
     enabled: true

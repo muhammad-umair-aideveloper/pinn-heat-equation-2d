@@ -1,3 +1,4 @@
+scheduler: cosine
 problem:
   ic:
     modes:

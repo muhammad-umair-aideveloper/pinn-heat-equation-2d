@@ -1,3 +1,4 @@
+scheduler: cosine
 model:
   hard_constraints:
     enabled: true

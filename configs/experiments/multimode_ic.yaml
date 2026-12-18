@@ -1,0 +1,12 @@
+problem:
+  ic:
+    modes:
+      - m: 1
+        n: 1
+        amplitude: 1.0
+      - m: 2
+        n: 1
+        amplitude: 0.25
+      - m: 1
+        n: 2
+        amplitude: 0.25

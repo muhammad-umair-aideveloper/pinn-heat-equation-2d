@@ -1,0 +1,3 @@
+model:
+  hard_constraints:
+    enabled: true

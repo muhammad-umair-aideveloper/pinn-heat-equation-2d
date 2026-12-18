@@ -52,3 +52,12 @@ def test_runner_rejects_unknown_methods(tmp_path: Path) -> None:
         run_experiments.run_all_experiments(
             seeds=[0], output_root=tmp_path / "ablations", methods=["unknown"]
         )
+
+
+def test_runner_registers_day9_experiments() -> None:
+    """Verify all Day 9 presets are available to resumable runs."""
+    assert {"hard_constraints", "source_term", "multimode_ic"}.issubset(
+        run_experiments.METHODS
+    )
+    for method in ("hard_constraints", "source_term", "multimode_ic"):
+        assert (Path("configs/experiments") / f"{method}.yaml").is_file()

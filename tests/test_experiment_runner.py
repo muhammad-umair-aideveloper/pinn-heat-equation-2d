@@ -16,7 +16,10 @@ def test_runner_skips_metrics_and_continues_after_failure(
     output_root = tmp_path / "ablations"
     completed_dir = output_root / "baseline_seed1"
     completed_dir.mkdir(parents=True)
-    (completed_dir / "metrics.json").write_text("{}", encoding="utf-8")
+    (completed_dir / "metrics.json").write_text(
+        '{"seed": 1, "epochs": 5000, "n_collocation_pde": 5000}',
+        encoding="utf-8",
+    )
     calls: List[List[str]] = []
 
     def fake_run(command: List[str], **kwargs: object) -> None:
@@ -38,7 +41,7 @@ def test_runner_skips_metrics_and_continues_after_failure(
     assert len(calls) == 5
     assert sum("src/evaluate.py" in command for command in calls) == 2
     assert (tmp_path / "progress.txt").read_text(encoding="utf-8").splitlines() == [
-        "SKIP baseline seed=1: metrics.json exists",
+        "SKIP baseline seed=1: matching metrics.json exists",
         "FAIL baseline seed=2: exit=1; see "
         f"{output_root / 'baseline_seed2' / 'run.log'}",
         f"DONE fourier seed=1: {output_root / 'fourier_seed1'}",
@@ -61,3 +64,32 @@ def test_runner_registers_day9_experiments() -> None:
     )
     for method in ("hard_constraints", "source_term", "multimode_ic"):
         assert (Path("configs/experiments") / f"{method}.yaml").is_file()
+
+
+def test_runner_retrains_when_completed_metrics_do_not_match(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Do not resume a result with a different epoch count or collocation size."""
+    run_dir = tmp_path / "ablations" / "baseline_seed0"
+    run_dir.mkdir(parents=True)
+    (run_dir / "metrics.json").write_text(
+        '{"seed": 0, "epochs": 1, "n_collocation_pde": 8}',
+        encoding="utf-8",
+    )
+    calls: List[List[str]] = []
+
+    def fake_run(command: List[str], **kwargs: object) -> None:
+        calls.append(command)
+
+    monkeypatch.setattr(run_experiments.subprocess, "run", fake_run)
+    run_experiments.run_all_experiments(
+        seeds=[0],
+        epochs=3,
+        n_pde=16,
+        output_root=tmp_path / "ablations",
+        methods=["baseline"],
+    )
+
+    assert len(calls) == 2
+    assert "--epochs" in calls[0][-1]
+    assert "--n-pde" in calls[0][-1]

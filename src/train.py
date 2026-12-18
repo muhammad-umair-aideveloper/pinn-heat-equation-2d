@@ -242,6 +242,7 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
                 "device": str(device),
                 "epochs": config.epochs,
                 "seed": config.seed,
+                "n_collocation_pde": config.n_collocation_pde,
             },
             f,
             indent=2,

@@ -24,6 +24,35 @@ from src.visualize import exact_solution_np
 METHODS = ["baseline", "fourier", "adaptive", "fourier_adaptive"]
 
 
+def plot_day9_comparisons(figures_dir: Path, results_dir: Path) -> None:
+    """Plot hard-constraint and problem-variant tables as separate figures."""
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    for filename, title in (
+        ("day9_hard_constraints.csv", "Baseline vs Hard Constraints (Matched Runs)"),
+        ("day9_problem_variants.csv", "Problem Variants (Own Exact References)"),
+    ):
+        csv_path = results_dir / filename
+        if not csv_path.exists():
+            continue
+        methods, means, stds = [], [], []
+        with open(csv_path, "r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                methods.append(row["method"])
+                means.append(float(row["rel_l2_mean_pct"]))
+                stds.append(float(row["rel_l2_std_pct"]))
+        if not methods:
+            continue
+        fig, ax = plt.subplots(figsize=(7, 4.5), dpi=150)
+        ax.bar(np.arange(len(methods)), means, yerr=stds, capsize=5)
+        ax.set_xticks(np.arange(len(methods)), methods)
+        ax.set_ylabel("Relative $L_2$ error (%)")
+        ax.set_title(title)
+        ax.grid(axis="y", linestyle="--", alpha=0.5)
+        fig.tight_layout()
+        fig.savefig(figures_dir / filename.replace(".csv", ".png"), dpi=150)
+        plt.close(fig)
+
+
 def plot_bar_chart(summary_csv: Path, save_path: Path) -> None:
     """Plot bar chart of mean relative L2 error (%) with std error bars."""
     methods, means, stds = [], [], []
@@ -127,7 +156,13 @@ if __name__ == "__main__":
     parser.add_argument("--summary-csv", type=Path, default=Path("results/summary.csv"))
     parser.add_argument("--figures-dir", type=Path, default=Path("docs/figures"))
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--day9", action="store_true", help="Plot Day 9 result tables only")
     args = parser.parse_args()
+
+    if args.day9:
+        plot_day9_comparisons(args.figures_dir, args.summary_csv.parent)
+        print(f"Saved Day 9 comparison figures to {args.figures_dir}")
+        raise SystemExit(0)
 
     plot_bar_chart(args.summary_csv, args.figures_dir / "ablation_bar_chart.png")
     plot_overlaid_loss_curves(

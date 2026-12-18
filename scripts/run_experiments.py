@@ -56,6 +56,8 @@ def run_all_experiments(
                     metrics.get("seed") == seed
                     and metrics.get("epochs") == expected_epochs
                     and metrics.get("n_collocation_pde") == expected_n_pde
+                    and "mean_rel_l2_pct" in metrics
+                    and "max_abs_error" in metrics
                 ):
                     _append_progress(
                         progress_path,

@@ -17,7 +17,8 @@ def test_runner_skips_metrics_and_continues_after_failure(
     completed_dir = output_root / "baseline_seed1"
     completed_dir.mkdir(parents=True)
     (completed_dir / "metrics.json").write_text(
-        '{"seed": 1, "epochs": 5000, "n_collocation_pde": 5000}',
+        '{"seed": 1, "epochs": 5000, "n_collocation_pde": 5000, '
+        '"mean_rel_l2_pct": 1.0, "max_abs_error": 0.1}',
         encoding="utf-8",
     )
     calls: List[List[str]] = []
@@ -93,3 +94,27 @@ def test_runner_retrains_when_completed_metrics_do_not_match(
     assert len(calls) == 2
     assert "--epochs" in calls[0][-1]
     assert "--n-pde" in calls[0][-1]
+
+
+def test_runner_retrains_when_evaluation_metrics_are_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Treat matching training-only metrics as incomplete until evaluation finishes."""
+    run_dir = tmp_path / "ablations" / "baseline_seed0"
+    run_dir.mkdir(parents=True)
+    (run_dir / "metrics.json").write_text(
+        '{"seed": 0, "epochs": 5000, "n_collocation_pde": 5000}',
+        encoding="utf-8",
+    )
+    calls: List[List[str]] = []
+
+    def fake_run(command: List[str], **kwargs: object) -> None:
+        calls.append(command)
+
+    monkeypatch.setattr(run_experiments.subprocess, "run", fake_run)
+    run_experiments.run_all_experiments(
+        seeds=[0],
+        output_root=tmp_path / "ablations",
+        methods=["baseline"],
+    )
+    assert len(calls) == 2

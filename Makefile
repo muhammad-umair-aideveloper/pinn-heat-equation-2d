@@ -78,3 +78,15 @@ ablate-day9-quick:
 	$(PYTHON) scripts/run_experiments.py --epochs $(DAY9_QUICK_EPOCHS) --n-pde $(DAY9_QUICK_N_PDE) --seeds 0 --only $(DAY9_METHODS) --output-root $(DAY9_QUICK_RUNS)
 	$(PYTHON) scripts/aggregate_results.py --input-root $(DAY9_QUICK_RUNS) --output-csv results/day9-quick/summary.csv --day9
 	$(PYTHON) scripts/plot_comparison.py --summary-csv results/day9-quick/summary.csv --figures-dir docs/figures/day9-quick --day9
+
+.PHONY: sweep sweep-quick
+
+sweep:
+	$(PYTHON) scripts/run_sweep.py
+	$(PYTHON) scripts/aggregate_sweep.py
+	$(PYTHON) scripts/plot_sweep.py
+
+sweep-quick:
+	$(PYTHON) scripts/run_sweep.py --seeds 0 --epochs 50
+	$(PYTHON) scripts/aggregate_sweep.py
+	$(PYTHON) scripts/plot_sweep.py

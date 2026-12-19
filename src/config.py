@@ -134,6 +134,9 @@ class PINNConfig:
     epochs: int = 5000
     learning_rate: float = 1e-3
     scheduler: str = "none"  # none | cosine | step | exponential
+    lbfgs_enabled: bool = False
+    lbfgs_max_iter: int = 500
+    lbfgs_lr: float = 1.0
     log_frequency: int = 100
     seed: int = 42
     device: str = "auto"

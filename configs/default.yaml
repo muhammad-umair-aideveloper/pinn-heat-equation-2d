@@ -44,6 +44,9 @@ sampling:
 epochs: 5000
 learning_rate: 0.001
 scheduler: none
+lbfgs_enabled: false
+lbfgs_max_iter: 500
+lbfgs_lr: 1.0
 log_frequency: 100
 seed: 42
 device: auto

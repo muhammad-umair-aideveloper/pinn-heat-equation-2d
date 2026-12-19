@@ -194,6 +194,60 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
                 elapsed,
             )
 
+    if config.lbfgs_enabled:
+        logger.info(
+            "Starting L-BFGS fine-tuning (max_iter=%d, lr=%s)",
+            config.lbfgs_max_iter,
+            config.lbfgs_lr,
+        )
+        x_pde_l, y_pde_l, t_pde_l, ic_pts_l, bc_pts_l = sample_collocation_points(config, device)
+        lbfgs_opt = optim.LBFGS(
+            model.parameters(),
+            lr=config.lbfgs_lr,
+            max_iter=config.lbfgs_max_iter,
+            history_size=50,
+            line_search_fn="strong_wolfe",
+        )
+        lbfgs_step = [0]
+
+        def closure() -> torch.Tensor:
+            lbfgs_opt.zero_grad()
+            tot_l, l_dict = compute_total_loss(
+                model=model,
+                x_pde=x_pde_l,
+                y_pde=y_pde_l,
+                t_pde=t_pde_l,
+                ic_pts=ic_pts_l,
+                bc_pts=bc_pts_l,
+                config=config,
+            )
+            tot_l.backward()
+            lbfgs_step[0] += 1
+            if lbfgs_step[0] == 1 or lbfgs_step[0] % config.log_frequency == 0:
+                loss_history["epochs"].append(config.epochs + lbfgs_step[0])
+                loss_history["loss_total"].append(l_dict["loss_total"])
+                loss_history["loss_pde"].append(l_dict["loss_pde"])
+                loss_history["loss_ic"].append(l_dict["loss_ic"])
+                loss_history["loss_bc"].append(l_dict["loss_bc"])
+            return tot_l
+
+        lbfgs_opt.step(closure)
+        _, final_l_dict = compute_total_loss(
+            model=model,
+            x_pde=x_pde_l,
+            y_pde=y_pde_l,
+            t_pde=t_pde_l,
+            ic_pts=ic_pts_l,
+            bc_pts=bc_pts_l,
+            config=config,
+        )
+        if final_l_dict["loss_total"] < best_loss:
+            best_loss = final_l_dict["loss_total"]
+            torch.save(
+                {"model_state_dict": model.state_dict(), "config": config, "best_loss": best_loss},
+                best_model_path,
+            )
+
     total_training_time = time.time() - start_time
     logger.info("Training completed in %.2f seconds.", total_training_time)
 

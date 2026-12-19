@@ -115,3 +115,6 @@ The benchmark covers a single smooth initial mode on a regular domain. Fourier f
 ## License
 
 MIT; see [LICENSE](LICENSE).
+
+## 9. Hyperparameter Study
+See [docs/HYPERPARAMETERS.md](docs/HYPERPARAMETERS.md) for the one-at-a-time sensitivity study setup and sweep commands.

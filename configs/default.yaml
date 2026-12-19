@@ -11,6 +11,7 @@ input_dim: 3
 hidden_dim: 64
 num_hidden_layers: 4
 output_dim: 1
+activation: tanh
 fourier_features_enabled: false
 fourier_num_features: 64
 fourier_sigma: 1.0

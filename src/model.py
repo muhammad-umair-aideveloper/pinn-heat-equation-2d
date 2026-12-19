@@ -12,6 +12,25 @@ from src.fourier_features import RandomFourierFeatures
 from src.solutions import initial_condition_torch
 
 
+class Sine(nn.Module):
+    """Sine activation function sin(x) for smooth periodic representations."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.sin(x)
+
+
+def build_activation(name: str) -> nn.Module:
+    """Return an activation module for 'tanh', 'silu', or 'sin'."""
+    key = name.lower()
+    if key == "tanh":
+        return nn.Tanh()
+    if key == "silu":
+        return nn.SiLU()
+    if key == "sin":
+        return Sine()
+    raise ValueError(f"Unknown activation '{name}'. Supported: tanh, silu, sin.")
+
+
 class HeatPINN(nn.Module):
     """Multi-Layer Perceptron for solving 2D transient heat conduction.
 
@@ -35,6 +54,7 @@ class HeatPINN(nn.Module):
         hard_constraints_enabled: bool = False,
         initial_modes: tuple[tuple[int, int, float], ...] = ((1, 1, 1.0),),
         domain_bounds: tuple[float, float, float, float] = (0.0, 1.0, 0.0, 1.0),
+        activation: str = "tanh",
     ) -> None:
         """Initialize HeatPINN layers and apply Xavier initialization.
 
@@ -70,12 +90,12 @@ class HeatPINN(nn.Module):
 
         # First hidden layer
         layers.append(nn.Linear(net_in_dim, hidden_dim))
-        layers.append(nn.Tanh())
+        layers.append(build_activation(activation))
 
         # Intermediate hidden layers
         for _ in range(num_hidden_layers - 1):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
-            layers.append(nn.Tanh())
+            layers.append(build_activation(activation))
 
         # Output linear layer (no activation function to allow any real value)
         layers.append(nn.Linear(hidden_dim, output_dim))

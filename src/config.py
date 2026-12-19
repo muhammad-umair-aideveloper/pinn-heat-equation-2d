@@ -117,6 +117,7 @@ class PINNConfig:
     hidden_dim: int = 64
     num_hidden_layers: int = 4
     output_dim: int = 1  # T(x, y, t)
+    activation: str = "tanh"  # tanh | silu | sin
     fourier_features_enabled: bool = False
     fourier_num_features: int = 64
     fourier_sigma: float = 1.0

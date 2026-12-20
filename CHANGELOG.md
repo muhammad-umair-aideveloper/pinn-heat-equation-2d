@@ -26,3 +26,8 @@ All notable project changes are documented here. The project follows
 
 - Refreshed the README and added a research report draft based on recorded
   ablation results.
+
+## [0.2.0] - 2026-12-20 (Days 8-11)
+- Added Day 8-10 features (inverse problem, hard constraints, source forcing, multi-mode IC, activation options, L-BFGS fine-tuning, OAT hyperparameter sweep).
+- Aggregated Day 4 ablation results into `docs/ablation_summary.csv` and documented real metrics in `docs/REPORT.md`.
+- Marked `v0.2.0` Week 2 checkpoint.

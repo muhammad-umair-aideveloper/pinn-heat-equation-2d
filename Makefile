@@ -90,3 +90,11 @@ sweep-quick:
 	$(PYTHON) scripts/run_sweep.py --seeds 0 --epochs 50
 	$(PYTHON) scripts/aggregate_sweep.py
 	$(PYTHON) scripts/plot_sweep.py
+
+.PHONY: queue queue-dry
+
+queue:
+	$(PYTHON) scripts/run_queue.py --epochs $(EPOCHS) --seeds $(SEEDS)
+
+queue-dry:
+	$(PYTHON) scripts/run_queue.py --dry-run

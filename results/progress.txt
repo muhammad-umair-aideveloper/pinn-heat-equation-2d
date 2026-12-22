@@ -1,0 +1,4 @@
+[sweep] sweep_width_32_seed0 | OK
+[sweep] sweep_default_seed0 | OK
+[sweep] sweep_width_128_seed0 | OK
+[sweep] sweep_collocation_2500_seed0 | OK

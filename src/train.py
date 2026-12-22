@@ -27,6 +27,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig, load_config, save_config
+from src.metrics import compute_relative_l2_error
 from src.model import build_model
 from src.physics_loss import compute_total_loss, sample_collocation_points
 from src.sampling import (
@@ -35,7 +36,7 @@ from src.sampling import (
     select_top_residual_points,
 )
 from src.utils import get_logger, resolve_device, set_global_seed
-from src.visualize import plot_loss_curve
+from src.visualize import exact_solution_np, plot_loss_curve
 
 logger = get_logger("pinn.train")
 
@@ -178,6 +179,31 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
             loss_history["loss_pde"].append(loss_dict["loss_pde"])
             loss_history["loss_ic"].append(loss_dict["loss_ic"])
             loss_history["loss_bc"].append(loss_dict["loss_bc"])
+            if config.eval_every > 0:
+                if "rel_l2_pct" not in loss_history:
+                    loss_history["rel_l2_pct"] = []
+                if epoch == 1 or epoch % config.eval_every == 0 or epoch == config.epochs:
+                    import numpy as np
+
+                    model.eval()
+                    n_g = min(config.eval_grid_size, 25)
+                    xs = np.linspace(config.x_min, config.x_max, n_g)
+                    ys = np.linspace(config.y_min, config.y_max, n_g)
+                    Xg, Yg = np.meshgrid(xs, ys)
+                    xf = torch.from_numpy(Xg.flatten().astype(np.float32)).unsqueeze(1).to(device)
+                    yf = torch.from_numpy(Yg.flatten().astype(np.float32)).unsqueeze(1).to(device)
+                    errs = []
+                    with torch.no_grad():
+                        for tv in config.eval_times:
+                            tf = torch.full_like(xf, float(tv))
+                            pts = torch.cat([xf, yf, tf], dim=1)
+                            pred = model(pts).cpu().numpy().reshape(n_g, n_g)
+                            exact = exact_solution_np(Xg, Yg, tv, config.alpha)
+                            errs.append(compute_relative_l2_error(pred, exact) * 100.0)
+                    loss_history["rel_l2_pct"].append(float(np.mean(errs)))
+                    model.train()
+                else:
+                    loss_history["rel_l2_pct"].append(float("nan"))
 
             current_lr = optimizer.param_groups[0]["lr"]
             elapsed = time.time() - start_time
@@ -270,19 +296,25 @@ def train_pinn(config: PINNConfig) -> Dict[str, List[float]]:
     save_config(config, config.results_dir / "config.yaml")
 
     history_csv_path = config.results_dir / "history.csv"
+    has_l2 = config.eval_every > 0 and "rel_l2_pct" in loss_history
     with open(history_csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["epoch", "loss_total", "loss_pde", "loss_ic", "loss_bc"])
+        header = ["epoch", "loss_total", "loss_pde", "loss_ic", "loss_bc"]
+        if has_l2:
+            header.append("rel_l2_pct")
+        writer.writerow(header)
         for i in range(len(loss_history["epochs"])):
-            writer.writerow(
-                [
-                    loss_history["epochs"][i],
-                    loss_history["loss_total"][i],
-                    loss_history["loss_pde"][i],
-                    loss_history["loss_ic"][i],
-                    loss_history["loss_bc"][i],
-                ]
-            )
+            row = [
+                loss_history["epochs"][i],
+                loss_history["loss_total"][i],
+                loss_history["loss_pde"][i],
+                loss_history["loss_ic"][i],
+                loss_history["loss_bc"][i],
+            ]
+            if has_l2:
+                val = loss_history["rel_l2_pct"][i] if i < len(loss_history["rel_l2_pct"]) else ""
+                row.append(val)
+            writer.writerow(row)
     metrics_json_path = config.results_dir / "metrics.json"
     with open(metrics_json_path, "w", encoding="utf-8") as f:
         json.dump(

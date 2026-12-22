@@ -138,6 +138,7 @@ class PINNConfig:
     lbfgs_max_iter: int = 500
     lbfgs_lr: float = 1.0
     log_frequency: int = 100
+    eval_every: int = 0  # 0 = disabled; >0 evaluates relative L2 every N epochs
     seed: int = 42
     device: str = "auto"
 

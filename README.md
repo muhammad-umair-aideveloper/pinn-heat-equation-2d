@@ -118,3 +118,13 @@ MIT; see [LICENSE](LICENSE).
 
 ## 9. Hyperparameter Study
 See [docs/HYPERPARAMETERS.md](docs/HYPERPARAMETERS.md) for the one-at-a-time sensitivity study setup and sweep commands.
+
+## 10. Reproduce Overnight
+Preview the pending experiment queue without training:
+```powershell
+.venv\Scripts\python.exe scripts/run_queue.py --dry-run
+```
+Run the resumable overnight queue with a time budget (stops gracefully after the current run):
+```powershell
+.venv\Scripts\python.exe scripts/run_queue.py --epochs 2000 --seeds 0 --max-minutes 180
+```

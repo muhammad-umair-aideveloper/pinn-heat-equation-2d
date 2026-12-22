@@ -31,3 +31,9 @@ All notable project changes are documented here. The project follows
 - Added Day 8-10 features (inverse problem, hard constraints, source forcing, multi-mode IC, activation options, L-BFGS fine-tuning, OAT hyperparameter sweep).
 - Aggregated Day 4 ablation results into `docs/ablation_summary.csv` and documented real metrics in `docs/REPORT.md`.
 - Marked `v0.2.0` Week 2 checkpoint.
+
+## [Day 12] - 2026-12-22
+- Added `scripts/run_queue.py` (resumable overnight queue runner with `--dry-run`, `--max-minutes`, `--only`) and `Makefile` targets `queue` / `queue-dry`.
+- Added optional `eval_every` periodic relative L2 logging to `history.csv` (default `0` = off).
+- Added diagnostic scripts: `plot_convergence.py`, `plot_residual.py`, `benchmark_inference.py`.
+- Audited `docs/REPORT.md` so every number includes epochs and seeds and 1,000-epoch ablations are labeled short-budget.

@@ -32,3 +32,5 @@ A structured 30-day engineering and scientific computing plan to elevate this 2D
 - **Day 28**: Full Reproducible Benchmark Run (final 5000+ epoch + L-BFGS run, FDM comparison, full metrics).
 - **Day 29**: Final Report & Documentation (`docs/REPORT.md` with methodology, ablations, and physics analysis).
 - **Day 30**: Final Polish & Portfolio Review (README finalization, clean git history check, release tag).
+
+- **Day 12** [x]: Experiment queue runner (`scripts/run_queue.py`), periodic `eval_every` convergence logging, residual heatmap & inference benchmark scripts, `docs/REPORT.md` audit.

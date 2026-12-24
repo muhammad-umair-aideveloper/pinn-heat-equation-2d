@@ -34,3 +34,5 @@ A structured 30-day engineering and scientific computing plan to elevate this 2D
 - **Day 30**: Final Polish & Portfolio Review (README finalization, clean git history check, release tag).
 
 - **Day 12** [x]: Experiment queue runner (`scripts/run_queue.py`), periodic `eval_every` convergence logging, residual heatmap & inference benchmark scripts, `docs/REPORT.md` audit.
+
+- **Day 13** [x]: Homogeneous Neumann BC variant (`problem.bc_type: neumann`), cosine-mode exact solution, unit tests, `configs/experiments/neumann.yaml`, and queue registration.

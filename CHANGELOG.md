@@ -37,3 +37,8 @@ All notable project changes are documented here. The project follows
 - Added optional `eval_every` periodic relative L2 logging to `history.csv` (default `0` = off).
 - Added diagnostic scripts: `plot_convergence.py`, `plot_residual.py`, `benchmark_inference.py`.
 - Audited `docs/REPORT.md` so every number includes epochs and seeds and 1,000-epoch ablations are labeled short-budget.
+
+## [Day 13] - 2026-12-24
+- Added homogeneous Neumann boundary condition variant (`problem.bc_type: neumann`) with autograd normal-derivative BC loss.
+- Added cosine-mode analytical solution for Neumann BCs and rejected `hard_constraints.enabled=True` with Neumann BCs.
+- Added `tests/test_neumann.py`, `configs/experiments/neumann.yaml`, and registered the `neumann` group in `scripts/run_queue.py`.

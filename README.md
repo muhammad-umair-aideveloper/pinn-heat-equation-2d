@@ -128,3 +128,11 @@ Run the resumable overnight queue with a time budget (stops gracefully after the
 ```powershell
 .venv\Scripts\python.exe scripts/run_queue.py --epochs 2000 --seeds 0 --max-minutes 180
 ```
+
+### Neumann Boundary Condition Variant
+Enable zero normal derivative (`du/dn = 0`) on all four edges with cosine-mode IC/exact reference:
+```yaml
+problem:
+  bc_type: neumann
+```
+Run with `configs/experiments/neumann.yaml` (compared only against its own cosine-mode exact solution). **Results**: `TBD` until run.

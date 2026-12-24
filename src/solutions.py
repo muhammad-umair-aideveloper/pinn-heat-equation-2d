@@ -19,6 +19,36 @@ def initial_condition_torch(
     return result
 
 
+def initial_condition_neumann_torch(
+    x: torch.Tensor, y: torch.Tensor, modes: Sequence[tuple[int, int, float]]
+) -> torch.Tensor:
+    """Evaluate the configured cosine-mode initial temperature field for Neumann BCs."""
+    result = torch.zeros_like(x)
+    for m, n, amplitude in modes:
+        result = result + amplitude * torch.cos(math.pi * m * x) * torch.cos(math.pi * n * y)
+    return result
+
+
+def exact_solution_neumann_torch(xyt: torch.Tensor, config: PINNConfig) -> torch.Tensor:
+    """Evaluate the exact cosine-mode solution for homogeneous Neumann BCs."""
+    lx = config.x_max - config.x_min
+    ly = config.y_max - config.y_min
+    x = xyt[:, 0:1] - config.x_min
+    y = xyt[:, 1:2] - config.y_min
+    t = xyt[:, 2:3] - config.t_min
+    result = torch.zeros_like(x)
+    for mode in config.problem.ic.modes:
+        lam = config.alpha * (math.pi**2) * ((mode.m / lx) ** 2 + (mode.n / ly) ** 2)
+        result = (
+            result
+            + mode.amplitude
+            * torch.cos(math.pi * mode.m * x / lx)
+            * torch.cos(math.pi * mode.n * y / ly)
+            * torch.exp(-lam * t)
+        )
+    return result
+
+
 def exact_solution_torch(xyt: torch.Tensor, config: PINNConfig) -> torch.Tensor:
     """Evaluate the configured analytical temperature field."""
     x = (xyt[:, 0:1] - config.x_min) / (config.x_max - config.x_min)

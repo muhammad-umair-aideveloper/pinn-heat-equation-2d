@@ -18,7 +18,11 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import PINNConfig
-from src.solutions import initial_condition_torch, source_term_torch
+from src.solutions import (
+    initial_condition_neumann_torch,
+    initial_condition_torch,
+    source_term_torch,
+)
 
 
 def sample_collocation_points(
@@ -186,7 +190,10 @@ def compute_ic_loss(
         if config is not None
         else ((1, 1, 1.0),)
     )
-    T_exact_ic = initial_condition_torch(x, y, modes)
+    if config is not None and config.problem.bc_type == "neumann":
+        T_exact_ic = initial_condition_neumann_torch(x, y, modes)
+    else:
+        T_exact_ic = initial_condition_torch(x, y, modes)
 
     return torch.mean((T_pred - T_exact_ic) ** 2)
 
@@ -259,11 +266,13 @@ def compute_total_loss(
     residual = compute_pde_residual(model, x_pde, y_pde, t_pde, config.alpha, config)
     loss_pde = torch.mean(residual**2)
     if config.model.hard_constraints.enabled:
+        if config.problem.bc_type == "neumann":
+            raise ValueError("Hard constraints are not supported with problem.bc_type='neumann'.")
         loss_ic = torch.zeros((), device=x_pde.device)
         loss_bc = torch.zeros((), device=x_pde.device)
     else:
         loss_ic = compute_ic_loss(model, ic_pts, config)
-        loss_bc = compute_bc_loss(model, bc_pts)
+        loss_bc = compute_bc_loss(model, bc_pts, config)
 
     total_loss = (
         config.weight_pde * loss_pde + config.weight_ic * loss_ic + config.weight_bc * loss_bc

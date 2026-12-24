@@ -1,0 +1,4 @@
+# Homogeneous Neumann boundary condition variant (du/dn = 0 on all 4 edges)
+scheduler: cosine
+problem:
+  bc_type: neumann

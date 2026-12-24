@@ -22,7 +22,7 @@ def build_queue_items(
 ) -> List[Dict[str, Any]]:
     """Build ordered list of experiment queue items, skipping completed runs."""
     items: List[Dict[str, Any]] = []
-    valid_groups = ["sweep", "inverse", "variants", "ablations"]
+    valid_groups = ["sweep", "inverse", "variants", "ablations", "neumann"]
     if only is not None and only not in valid_groups:
         raise ValueError(f"Unknown --only '{only}'. Choose from: {valid_groups}")
 
@@ -110,6 +110,23 @@ def build_queue_items(
                                 "run_dir": run_dir,
                             }
                         )
+
+    if "neumann" in groups:
+        n_cfg = Path("configs/experiments/neumann.yaml")
+        if n_cfg.exists():
+            for seed in seeds:
+                run_dir = output_root / "neumann" / f"neumann_seed{seed}"
+                if not (run_dir / "metrics.json").exists():
+                    items.append(
+                        {
+                            "group": "neumann",
+                            "tag": f"neumann_seed{seed}",
+                            "config": n_cfg,
+                            "overrides": {},
+                            "seed": seed,
+                            "run_dir": run_dir,
+                        }
+                    )
 
     return items
 

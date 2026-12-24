@@ -79,8 +79,9 @@ class SourceConfig:
 
 @dataclass
 class ProblemConfig:
-    """Groups source and initial-condition variants."""
+    """Groups source, boundary-condition, and initial-condition variants."""
 
+    bc_type: str = "dirichlet"  # dirichlet | neumann
     source: SourceConfig = field(default_factory=SourceConfig)
     ic: InitialConditionConfig = field(default_factory=InitialConditionConfig)
 

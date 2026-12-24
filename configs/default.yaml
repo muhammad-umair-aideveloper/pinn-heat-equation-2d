@@ -21,6 +21,7 @@ model:
     enabled: false
 
 problem:
+  bc_type: dirichlet
   source:
     enabled: false
   ic:

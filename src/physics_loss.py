@@ -191,19 +191,46 @@ def compute_ic_loss(
     return torch.mean((T_pred - T_exact_ic) ** 2)
 
 
+def compute_neumann_bc_loss(
+    model: nn.Module,
+    bc_pts: torch.Tensor,
+    x_min: float = 0.0,
+    x_max: float = 1.0,
+    y_min: float = 0.0,
+    y_max: float = 1.0,
+    tol: float = 1e-6,
+) -> torch.Tensor:
+    """Compute homogeneous Neumann BC loss: du/dn = 0 on all four spatial edges."""
+    x = bc_pts[:, 0:1].detach().clone().requires_grad_(True)
+    y = bc_pts[:, 1:2].detach().clone().requires_grad_(True)
+    t = bc_pts[:, 2:3].detach().clone().requires_grad_(True)
+    T_pred = model(torch.cat([x, y, t], dim=1))
+    grad_outputs = torch.ones_like(T_pred)
+    T_x, T_y = torch.autograd.grad(T_pred, (x, y), grad_outputs=grad_outputs, create_graph=True)
+
+    on_x_edge = (x - x_min).abs().lt(tol) | (x - x_max).abs().lt(tol)
+    on_y_edge = (y - y_min).abs().lt(tol) | (y - y_max).abs().lt(tol)
+    normal_deriv = torch.where(on_x_edge, T_x, torch.zeros_like(T_x)) + torch.where(
+        on_y_edge, T_y, torch.zeros_like(T_y)
+    )
+    return torch.mean(normal_deriv**2)
+
+
 def compute_bc_loss(
     model: nn.Module,
     bc_pts: torch.Tensor,
+    config: PINNConfig | None = None,
 ) -> torch.Tensor:
-    """Compute Dirichlet boundary condition loss on all four edges: T = 0.
-
-    Args:
-        model: PINN network.
-        bc_pts: Coordinates along boundary edges of shape (N, 3).
-
-    Returns:
-        Scalar MSE loss penalizing deviations from zero at boundaries.
-    """
+    """Compute boundary condition loss (Dirichlet T=0 or Neumann dT/dn=0)."""
+    if config is not None and config.problem.bc_type == "neumann":
+        return compute_neumann_bc_loss(
+            model,
+            bc_pts,
+            x_min=config.x_min,
+            x_max=config.x_max,
+            y_min=config.y_min,
+            y_max=config.y_max,
+        )
     T_pred_bc = model(bc_pts)
     return torch.mean(T_pred_bc**2)
 
